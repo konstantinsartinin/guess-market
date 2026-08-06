@@ -1,0 +1,12 @@
+# Ignore compiled Java bytecode
+bin/
+stage/
+dist/
+*.class
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+config.properties
+
