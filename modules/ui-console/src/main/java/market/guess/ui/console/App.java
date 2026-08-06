@@ -1,4 +1,4 @@
-package com.example;
+package market.guess.ui.console;
 
 public class App {
   public static void main() {

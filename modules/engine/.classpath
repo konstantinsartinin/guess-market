@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+    <!-- Defines your source folder -->
+  <classpathentry kind="src" output="bin/classes" path="src/main/java"> 
+    <attributes>
+      <attribute name="optional" value="true"/>
+  </attributes>
+  </classpathentry>
+  <classpathentry kind="src" output="bin/test-classes" path="src/test/java">
+    <attributes>
+      <attribute name="optional" value="true"/>
+      <attribute name="test" value="true"/>
+    </attributes> 
+    <classpathentry kind="prj" path="/guess-market-api">
+    </classpathentry>
+  </classpathentry>
+    <!-- Defines the standard Java System Library -->
+    <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+    <!-- Defines where compiled .class files go -->
+    <classpathentry kind="output" path="bin"/>
+</classpath>
+

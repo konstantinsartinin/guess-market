@@ -2,6 +2,7 @@
 bin/
 stage/
 dist/
+test-data/
 *.class
 
 # Ignore OS-specific files
