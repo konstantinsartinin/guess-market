@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+    <!-- Defines your source folder -->
+  <classpathentry kind="src" output="bin/classes" path="src/main/java"/> 
+  <classpathentry kind="src" output="bin/test-classes" path="src/test/java">
+    <attributes>
+      <attribute name="test" value="true"/>
+    </attributes>
+  </classpathentry>
+    <!-- Defines the standard Java System Library -->
+    <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+    <!-- Defines where compiled .class files go -->
+  <classpathentry kind="output" path="bin"/>	
+
+  <classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
+  <!-- Required OpenJFX JARs explicitly placed on the Modulepath -->
+  <classpathentry kind="lib" path="../lib/openjfx/javafx.base.jar"/>
+  <classpathentry kind="lib" path="../lib/openjfx/javafx.controls.jar"/>
+  <classpathentry kind="lib" path="../lib/openjfx/javafx.graphics.jar"/>
+  <classpathentry kind="lib" path="../lib/openjfx/javafx.fxml.jar"/>
+</classpath>
+
