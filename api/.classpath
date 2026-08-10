@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-    <!-- Defines your source folder -->
   <classpathentry kind="src" output="bin/classes" path="src/main/java"/> 
   <classpathentry kind="src" output="bin/test-classes" path="src/test/java">
     <attributes>

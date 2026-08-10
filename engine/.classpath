@@ -12,6 +12,13 @@
     </attributes>
   </classpathentry>
   <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+  <classpathentry kind="lib" path="../lib/jaxb/angus-activation.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jakarta.activation-api.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jaxb-core.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jaxb-impl.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jaxb-xjc.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jakarta.xml.bind-api.jar"/>
+  <classpathentry kind="lib" path="../lib/jaxb/jaxb-jxc.jar"/>
   <classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
   <classpathentry kind="output" path="bin"/>
 </classpath>

@@ -1,7 +1,9 @@
 package market.guess.engine;
 
+import java.util.concurrent.CompletableFuture;
+import market.guess.api.GuessMarketContext;
+import market.guess.api.GuessMarketEngine;
 import market.guess.api.LoadResultDTO;
-import market.guess.engine.provider.GuessMarketContext;
 
 public class LocalGuessMarketService implements GuessMarketEngine {
   private final GuessMarketContext context;
@@ -12,7 +14,7 @@ public class LocalGuessMarketService implements GuessMarketEngine {
   }
 
   @Override
-  public LoadResultDTO loadEvents() {
+  public CompletableFuture<LoadResultDTO> loadEvents() {
     return context.LoadAsync();
   }
 }

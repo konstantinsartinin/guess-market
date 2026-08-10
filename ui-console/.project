@@ -2,7 +2,8 @@
 <projectDescription>
 	<name>guess-market-ui-console</name>
 	<comment></comment>
-	<projects>
+  <projects>
+    <project>guess-market-api</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>

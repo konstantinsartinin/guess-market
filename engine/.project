@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>gauss-market-engine</name>
+	<name>guess-market-engine</name>
 	<comment></comment>
   <projects>
-    <project>gauss-market-api</project>
+    <project>guess-market-api</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>

@@ -34,4 +34,9 @@ public class LmsrTradingMechanism implements TradingMechanism {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'settle'");
   }
+
+  private BigDecimal getCost(int yayBuys, int nayBuys) {
+    return BigDecimal.valueOf(
+        10.0 * Math.log(Math.pow(Math.E, yayBuys / 10.0) + Math.pow(Math.E, nayBuys / 10.0)));
+  }
 }
