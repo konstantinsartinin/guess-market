@@ -4,9 +4,7 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
 import java.io.File;
 import java.util.List;
-import market.guess.api.CommissionChargeType;
-import market.guess.api.EventDTO;
-import market.guess.api.EventStatus;
+import market.guess.api.EventSummaryDTO;
 import market.guess.api.GuessMarketContext;
 import market.guess.api.LoadResultDTO;
 import market.guess.api.ProblemDTO;
@@ -47,19 +45,8 @@ public class LocalGuessMarketContext implements GuessMarketContext {
   }
 
   @Override
-  public List<EventDTO> GetAllEventsAsync() {
-    var events = context.getGMEvents();
-    return events.getGMEvent().stream()
-        .map(
-            o ->
-                new EventDTO(
-                    o.getId(),
-                    String.join(" ", o.getName()),
-                    o.getDescription(),
-                    o.getComision().getValue(),
-                    CommissionChargeType.ON_CLOSE,
-                    EventStatus.ACTIVE))
-        .toList();
+  public List<EventSummaryDTO> GetAllEventsAsync() {
+    throw new UnsupportedOperationException("Unimplemented method 'GetEventInfoByIdAsync'");
   }
 
   @Override

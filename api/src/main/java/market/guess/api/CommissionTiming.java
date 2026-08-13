@@ -1,6 +1,6 @@
 package market.guess.api;
 
-public enum CommissionChargeType {
+public enum CommissionTiming {
   ON_CLOSE,
   ON_PURCHASE
 }

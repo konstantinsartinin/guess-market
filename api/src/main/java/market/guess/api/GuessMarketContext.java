@@ -7,7 +7,7 @@ public interface GuessMarketContext {
 
   void SaveChangesAsync();
 
-  List<EventDTO> GetAllEventsAsync();
+  List<EventSummaryDTO> GetAllEventsAsync();
 
   void GetEventInfoByIdAsync();
 
