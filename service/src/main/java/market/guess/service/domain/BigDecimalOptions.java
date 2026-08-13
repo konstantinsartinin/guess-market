@@ -8,7 +8,11 @@ public record BigDecimalOptions(int scale, RoundingMode roundingMode) {
   public static final BigDecimal ZERO_MONEY =
       BigDecimal.ZERO.setScale(DEFAULT.scale(), DEFAULT.roundingMode());
 
-  public static BigDecimal valueOf(double v) {
+  public static BigDecimal toMoney(BigDecimal value) {
+    return value.setScale(DEFAULT.scale(), DEFAULT.roundingMode());
+  }
+
+  public static BigDecimal toMoney(double v) {
     return BigDecimal.valueOf(v).setScale(DEFAULT.scale(), DEFAULT.roundingMode());
   }
 }

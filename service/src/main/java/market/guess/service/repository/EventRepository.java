@@ -1,4 +1,4 @@
-package market.guess.service.repositories;
+package market.guess.service.repository;
 
 import market.guess.service.domain.Event;
 

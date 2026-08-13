@@ -21,7 +21,7 @@ public final class Account {
     super();
     this.accountType = accountType;
     this.owner = owner;
-    this.balance = initialBalance;
+    this.balance = BigDecimalOptions.toMoney(initialBalance);
     this.clock = clock;
   }
 }
