@@ -1,0 +1,14 @@
+package market.guess.service.domain;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public record BigDecimalOptions(int scale, RoundingMode roundingMode) {
+  public static final BigDecimalOptions DEFAULT = new BigDecimalOptions(2, RoundingMode.HALF_EVEN);
+  public static final BigDecimal ZERO_MONEY =
+      BigDecimal.ZERO.setScale(DEFAULT.scale(), DEFAULT.roundingMode());
+
+  public static BigDecimal valueOf(double v) {
+    return BigDecimal.valueOf(v).setScale(DEFAULT.scale(), DEFAULT.roundingMode());
+  }
+}
