@@ -4,30 +4,31 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
 import java.io.File;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import market.guess.api.CommissionChargeType;
 import market.guess.api.EventDTO;
 import market.guess.api.EventStatus;
 import market.guess.api.GuessMarketContext;
 import market.guess.api.LoadResultDTO;
+import market.guess.api.ProblemDTO;
 import market.guess.engine.model.GuessMarket;
 
 public class LocalGuessMarketContext implements GuessMarketContext {
   private GuessMarket context;
 
   @Override
-  public CompletableFuture<LoadResultDTO> LoadAsync() {
+  public LoadResultDTO LoadAsync() {
+    var file = new File("test-data/ex-1/multiple.xml");
     try {
-      var file = new File("test-data/ex-1/multiple.xml");
       var ctx = JAXBContext.newInstance(GuessMarket.class);
       var unmarshaller = ctx.createUnmarshaller();
 
       context = (GuessMarket) unmarshaller.unmarshal(file);
-
+      return LoadResultDTO.success(file.getPath(), context.getGMEvents().getGMEvent().size());
     } catch (Exception e) {
       e.printStackTrace();
+      return LoadResultDTO.failure(
+          file.getPath(), List.of(new ProblemDTO("LOAD_FAILED", e.getMessage(), file.getPath())));
     }
-    return CompletableFuture.completedFuture(new LoadResultDTO());
   }
 
   @Override

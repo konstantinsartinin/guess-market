@@ -1,10 +1,9 @@
 package market.guess.api;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 public interface GuessMarketContext {
-  CompletableFuture<LoadResultDTO> LoadAsync();
+  LoadResultDTO LoadAsync();
 
   void SaveChangesAsync();
 

@@ -1,7 +1,5 @@
 package market.guess.ui.console;
 
-import market.guess.OutputProvider;
-
 public class ConsoleOutputProvider implements OutputProvider {
 
   @Override

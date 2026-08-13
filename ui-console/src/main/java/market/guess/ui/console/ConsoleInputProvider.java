@@ -1,7 +1,6 @@
 package market.guess.ui.console;
 
 import java.util.Scanner;
-import market.guess.InputProvider;
 
 public class ConsoleInputProvider implements InputProvider {
   private final Scanner scanner = new Scanner(System.in);

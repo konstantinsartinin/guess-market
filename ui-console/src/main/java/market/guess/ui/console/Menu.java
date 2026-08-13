@@ -1,7 +1,5 @@
 package market.guess.ui.console;
 
-import market.guess.OutputProvider;
-import market.guess.OutputProviderFactory;
 import org.picocontainer.Startable;
 
 public class Menu implements Startable {
