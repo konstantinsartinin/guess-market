@@ -1,17 +1,27 @@
 package market.guess.api;
 
+import java.nio.file.Path;
 import java.util.List;
+import market.guess.exception.GuessMarketException;
 
 public interface GuessMarketContext {
-  LoadResultDTO LoadAsync();
+  LoadResultDTO loadEvents(Path path);
 
-  void SaveChangesAsync();
+  List<EventSummaryDTO> listEvents();
 
-  List<EventSummaryDTO> GetAllEventsAsync();
+  boolean isLoaded();
 
-  void GetEventInfoByIdAsync();
+  EventDetailDTO getEvent(String eventKey);
 
-  void CreateEventAsync();
+  PurchaseReceiptDTO buyShares(String userName, String eventKey, String optionKey, long quantity)
+      throws GuessMarketException;
 
-  void UpdateEventAsync();
+  EventDetailDTO closeEvent(String userName, String eventKey, String winningOptionKey)
+      throws GuessMarketException;
+
+  AccountDTO account(String userName);
+
+  void saveState(Path path) throws GuessMarketException;
+
+  LoadResultDTO restoreState(Path path);
 }
