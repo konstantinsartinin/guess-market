@@ -1,4 +1,4 @@
-package market.guess.ui.console;
+package market.guess.ui.console.io;
 
 public class ConsoleOutputProvider implements OutputProvider {
 
@@ -15,5 +15,10 @@ public class ConsoleOutputProvider implements OutputProvider {
   @Override
   public void newLine() {
     IO.println("");
+  }
+
+  @Override
+  public void splashScreen() {
+    IO.println("<<-- GUESS MARKET -->>");
   }
 }

@@ -11,6 +11,11 @@ import market.guess.service.repository.InMemoryEventRepository;
 import market.guess.service.repository.InMemoryUserRepository;
 import market.guess.service.repository.UserRepository;
 import market.guess.ui.console.command.LoadFileMenuCommand;
+import market.guess.ui.console.io.ConsoleInputProvider;
+import market.guess.ui.console.io.ConsoleOutputProvider;
+import market.guess.ui.console.io.InputProcessor;
+import market.guess.ui.console.io.InputProvider;
+import market.guess.ui.console.io.OutputProvider;
 import org.picocontainer.DefaultPicoContainer;
 import org.picocontainer.behaviors.Caching;
 
@@ -29,6 +34,7 @@ public class App {
 
     pico.addComponent(InputProvider.class, ConsoleInputProvider.class);
     pico.addComponent(OutputProvider.class, ConsoleOutputProvider.class);
+    pico.addComponent(InputProcessor.class);
     pico.addComponent(Menu.class);
 
     pico.start();

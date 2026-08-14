@@ -2,23 +2,39 @@ package market.guess.ui.console;
 
 import java.util.List;
 import market.guess.ui.console.command.MenuCommand;
+import market.guess.ui.console.io.InputProcessor;
+import market.guess.ui.console.io.OutputProvider;
 import org.picocontainer.Startable;
 
 public final class Menu implements Startable {
   private final OutputProvider out;
-  private final InputProvider in;
+  private final InputProcessor in;
   private final List<MenuCommand> commands;
 
-  public Menu(
-      List<MenuCommand> commands, OutputProvider outputProvider, InputProvider inputProvider) {
+  public Menu(List<MenuCommand> commands, OutputProvider out, InputProcessor in) {
     this.commands = commands;
-    this.out = outputProvider;
-    this.in = inputProvider;
+    this.out = out;
+    this.in = in;
   }
 
   @Override
   public void start() {
-    printMenu();
+    out.splashScreen();
+
+    while (true) {
+      printMenu();
+
+      var selection = in.readInt("Choose a command: ", 1, commands.size());
+      var commandOptional = commands.stream().filter(c -> c.getIndex() == selection).findFirst();
+
+      if (commandOptional.isEmpty()) {
+        out.println("There is no command %d.".formatted(selection));
+        continue;
+      }
+      var command = commandOptional.get();
+
+      command.execute();
+    }
   }
 
   @Override

@@ -1,5 +1,5 @@
-package market.guess.ui.console;
+package market.guess.ui.console.io;
 
 public interface InputProvider extends AutoCloseable {
-  int nextInt();
+  String nextLine();
 }

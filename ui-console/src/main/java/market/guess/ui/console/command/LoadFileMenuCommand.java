@@ -1,15 +1,19 @@
 package market.guess.ui.console.command;
 
+import java.nio.file.Path;
 import market.guess.api.GuessMarketContext;
-import market.guess.ui.console.OutputProvider;
+import market.guess.ui.console.io.InputProcessor;
+import market.guess.ui.console.io.OutputProvider;
 
 public final class LoadFileMenuCommand implements MenuCommand {
   private final GuessMarketContext context;
   private final OutputProvider out;
+  private final InputProcessor in;
 
-  public LoadFileMenuCommand(GuessMarketContext context, OutputProvider out) {
+  public LoadFileMenuCommand(GuessMarketContext context, InputProcessor in, OutputProvider out) {
     this.context = context;
     this.out = out;
+    this.in = in;
   }
 
   @Override
@@ -29,7 +33,12 @@ public final class LoadFileMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'execute'");
+    var path = in.readPath("Pleae enter the full file path to the XML file: ");
+    var result = context.loadEvents(Path.of(path));
+
+    if (result.success()) {
+      out.println("Loaded %d event(s) from %s.".formatted(result.eventsLoaded(), result.source()));
+      return;
+    }
   }
 }
