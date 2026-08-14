@@ -9,8 +9,15 @@ import market.guess.api.GuessMarketContext;
 import market.guess.api.LoadResultDTO;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.exception.GuessMarketException;
+import market.guess.service.repository.EventRepository;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
+  private final EventRepository eventRepository;
+
+  public LocalGuessMarketContext(EventRepository eventRepository) {
+    super();
+    this.eventRepository = eventRepository;
+  }
 
   @Override
   public LoadResultDTO loadEvents(Path path) {

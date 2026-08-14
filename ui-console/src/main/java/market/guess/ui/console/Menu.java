@@ -16,8 +16,7 @@ public class Menu implements Startable {
 
   @Override
   public void stop() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'stop'");
+    // Do nothing.
   }
 
   private static void printMenu(OutputProvider provider) {
