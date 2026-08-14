@@ -8,4 +8,8 @@ public interface MenuCommand {
   boolean allowed();
 
   void execute();
+
+  default boolean isExit() {
+    return false;
+  }
 }

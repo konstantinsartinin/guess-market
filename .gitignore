@@ -2,12 +2,9 @@
 bin/
 stage/
 dist/
-test-data/
 *.class
 
 # Ignore OS-specific files
 .DS_Store
 Thumbs.db
-
-config.properties
 

@@ -4,12 +4,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record Trade(
-    long seq,
+    int id,
     Instant at,
     String userName,
     String optionKey,
     String optionName,
-    long quantity,
+    int uantity,
     BigDecimal sharesCost,
     BigDecimal commission) {
 

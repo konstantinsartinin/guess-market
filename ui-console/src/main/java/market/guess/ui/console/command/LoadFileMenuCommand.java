@@ -40,5 +40,11 @@ public final class LoadFileMenuCommand implements MenuCommand {
       out.println("Loaded %d event(s) from %s.".formatted(result.eventsLoaded(), result.source()));
       return;
     }
+
+    out.println(
+        "The file was not loaded. %d problem(s) were found: ".formatted(result.issues().size()));
+    for (var issue : result.issues()) {
+      out.println("    - %s: %s".formatted(issue.location(), issue.humanizedMessage()));
+    }
   }
 }

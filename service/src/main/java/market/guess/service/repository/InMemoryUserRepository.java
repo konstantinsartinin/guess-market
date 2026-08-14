@@ -1,19 +1,27 @@
 package market.guess.service.repository;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import market.guess.service.domain.User;
 
 public final class InMemoryUserRepository implements UserRepository {
+  private final List<User> users = new ArrayList<>();
 
   @Override
-  public User getUser(String name) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getUser'");
+  public User add(User element) {
+    users.add(element);
+    return element;
   }
 
   @Override
-  public void addUser(String name, BigDecimal initialBalance) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'addUser'");
+  public Optional<User> get(String id) {
+    return users.stream().filter(u -> u.getName().equalsIgnoreCase(id)).findFirst();
+  }
+
+  @Override
+  public List<User> getAll() {
+    return Collections.unmodifiableList(users);
   }
 }

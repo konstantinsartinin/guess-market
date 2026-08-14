@@ -1,25 +1,27 @@
 package market.guess.service.repository;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import market.guess.service.domain.Event;
 
 public final class InMemoryEventRepository implements EventRepository {
+  private final List<Event> events = new ArrayList<>();
 
   @Override
-  public Event getEvent(String id) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getEvent'");
+  public Event add(Event element) {
+    events.add(element);
+    return element;
   }
 
   @Override
-  public List<Event> getAllEvents() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getAllEvents'");
+  public Optional<Event> get(String id) {
+    return events.stream().filter(event -> event.getEventKey().equalsIgnoreCase(id)).findFirst();
   }
 
   @Override
-  public void addEvent(Event event) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'addEvent'");
+  public List<Event> getAll() {
+    return Collections.unmodifiableList(events);
   }
 }

@@ -19,12 +19,12 @@ public final class Menu implements Startable {
 
   @Override
   public void start() {
+    var max = commands.stream().mapToInt(MenuCommand::getIndex).max().orElse(0);
     out.splashScreen();
-
     while (true) {
       printMenu();
 
-      var selection = in.readInt("Choose a command: ", 1, commands.size());
+      var selection = in.readInt("Choose a command: ", 1, max);
       var commandOptional = commands.stream().filter(c -> c.getIndex() == selection).findFirst();
 
       if (commandOptional.isEmpty()) {
@@ -34,6 +34,8 @@ public final class Menu implements Startable {
       var command = commandOptional.get();
 
       command.execute();
+
+      if (command.isExit()) return;
     }
   }
 
@@ -45,7 +47,7 @@ public final class Menu implements Startable {
   private void printMenu() {
     out.newLine();
     for (var command : commands) {
-      out.println("    %d -- %s".formatted(command.getIndex(), command.getName()));
+      out.println("    [%d]->> %s".formatted(command.getIndex(), command.getName()));
     }
   }
 }

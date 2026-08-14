@@ -41,7 +41,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public List<EventSummaryDTO> listEvents() {
-    return eventRepository.getAllEvents().stream().map(Event::toEventSummary).toList();
+    return eventRepository.getAll().stream().map(Event::toEventSummary).toList();
   }
 
   @Override
@@ -58,9 +58,14 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
   public PurchaseReceiptDTO buyShares(
       String userName, String eventKey, String optionKey, int quantity)
       throws GuessMarketException {
-    var event = eventRepository.getEvent(eventKey);
+    var optional = eventRepository.get(eventKey);
+
+    var userOptional = userRepository.get(userName);
+    if (optional.isEmpty() || userOptional.isEmpty()) throw new GuessMarketException();
+
+    var event = optional.get();
+    var user = userOptional.get();
     var option = event.getOption(optionKey);
-    var user = userRepository.getUser(userName);
     var trade = tradingOperation.buy(event, user, option, quantity);
     return new PurchaseReceiptDTO();
   }
