@@ -27,13 +27,13 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public BigDecimal costOfBuying(long[] q, int optionIndex, long quantity) {
+  public BigDecimal costOfBuying(int[] q, int optionIndex, int quantity) {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'costOfBuying'");
   }
 
   @Override
-  public double[] prices(long[] q) {
+  public double[] prices(int[] q) {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'prices'");
   }

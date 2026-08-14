@@ -9,7 +9,7 @@ public interface TradingMechanism {
 
   BigDecimal openingCost(int optionCount);
 
-  BigDecimal costOfBuying(long[] q, int optionIndex, long quantity);
+  BigDecimal costOfBuying(int[] q, int optionIndex, int quantity);
 
-  double[] prices(long[] q);
+  double[] prices(int[] q);
 }

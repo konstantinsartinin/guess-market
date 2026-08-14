@@ -1,6 +1,8 @@
 package market.guess.ui.console.io;
 
+import java.util.List;
 import java.util.Scanner;
+import java.util.function.Function;
 
 public final class InputProcessor {
   private final Scanner scanner = new Scanner(System.in);
@@ -65,6 +67,33 @@ public final class InputProcessor {
 
       return raw;
     }
+  }
+
+  public boolean readYesNo(String prompt) {
+    while (true) {
+      var raw = readLine("%s [Y/N]: ".formatted(prompt)).toLowerCase();
+
+      switch (raw) {
+        case "y", "yes" -> {
+          return true;
+        }
+        case "n", "no" -> {
+          return false;
+        }
+        default -> IO.println("Please answer y/yes or n/no.");
+      }
+    }
+  }
+
+  public <T> T readSelect(String prompt, List<T> items, Function<T, String> function) {
+
+    for (var i = 0; i < items.size(); i++) {
+      IO.println("   [%d]->> %s".formatted(i + 1, function.apply(items.get(i))));
+    }
+
+    var pick = readInt(prompt, 1, items.size());
+
+    return items.get(pick - 1);
   }
 
   private String nextLine() {
