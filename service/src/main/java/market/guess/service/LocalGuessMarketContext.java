@@ -10,19 +10,33 @@ import market.guess.api.LoadResultDTO;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.exception.GuessMarketException;
 import market.guess.service.domain.Event;
+import market.guess.service.infrastructure.provider.Loader;
 import market.guess.service.repository.EventRepository;
+import market.guess.service.repository.UserRepository;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
   private final EventRepository eventRepository;
+  private final UserRepository userRepository;
 
-  public LocalGuessMarketContext(EventRepository eventRepository) {
+  private final TradingOperation tradingOperation;
+
+  private final Loader provider;
+
+  public LocalGuessMarketContext(
+      Loader provider,
+      EventRepository eventRepository,
+      UserRepository userRepository,
+      TradingOperation tradingOperation) {
     super();
+    this.provider = provider;
     this.eventRepository = eventRepository;
+    this.userRepository = userRepository;
+    this.tradingOperation = tradingOperation;
   }
 
   @Override
   public LoadResultDTO loadEvents(Path path) {
-    throw new UnsupportedOperationException("Unimplemented method 'loadEvents'");
+    return provider.load(path);
   }
 
   @Override
@@ -42,15 +56,19 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public PurchaseReceiptDTO buyShares(
-      String userName, String eventKey, String optionKey, long quantity)
+      String userName, String eventKey, String optionKey, int quantity)
       throws GuessMarketException {
-    throw new UnsupportedOperationException("Unimplemented method 'buyShares'");
+    var event = eventRepository.getEvent(eventKey);
+    var option = event.getOption(optionKey);
+    var user = userRepository.getUser(userName);
+    var trade = tradingOperation.buy(event, user, option, quantity);
+    return new PurchaseReceiptDTO();
   }
 
   @Override
   public EventDetailDTO closeEvent(String userName, String eventKey, String winningOptionKey)
       throws GuessMarketException {
-    throw new UnsupportedOperationException("Unimplemented method 'closeEvent'");
+    throw new UnsupportedOperationException("Unimplemented method 'account'");
   }
 
   @Override

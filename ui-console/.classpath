@@ -7,6 +7,7 @@
     </attributes>
   </classpathentry>
   <classpathentry kind="src" path="/guess-market-api"/>
+  <classpathentry kind="src" path="/guess-market-service"/>
   <classpathentry kind="lib" path="../lib/pico/picocontainer-2.15.2.jar"/>
   <classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
   <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>

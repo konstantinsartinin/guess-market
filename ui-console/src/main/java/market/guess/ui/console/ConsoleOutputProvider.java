@@ -11,4 +11,9 @@ public class ConsoleOutputProvider implements OutputProvider {
   public void println(Object object) {
     IO.println(object);
   }
+
+  @Override
+  public void newLine() {
+    IO.println("");
+  }
 }

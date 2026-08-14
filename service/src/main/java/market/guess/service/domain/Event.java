@@ -165,4 +165,11 @@ public final class Event {
         getOptionsNames(),
         account.getBalance().toPlainString());
   }
+
+  public Option getOption(String optionKey) {
+    return options.stream()
+        .filter(option -> option.getKey().equalsIgnoreCase(optionKey))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("No such option."));
+  }
 }

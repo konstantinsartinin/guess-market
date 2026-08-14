@@ -13,7 +13,7 @@ public interface GuessMarketContext {
 
   EventDetailDTO getEvent(String eventKey);
 
-  PurchaseReceiptDTO buyShares(String userName, String eventKey, String optionKey, long quantity)
+  PurchaseReceiptDTO buyShares(String userName, String eventKey, String optionKey, int quantity)
       throws GuessMarketException;
 
   EventDetailDTO closeEvent(String userName, String eventKey, String winningOptionKey)
