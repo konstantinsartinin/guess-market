@@ -1,8 +1,10 @@
 package market.guess.service.domain;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
 import market.guess.api.EventSummaryDTO;
@@ -20,10 +22,10 @@ public final class Event {
   private final Account account;
   private final String marketMaker;
 
+  private final AtomicInteger runningId = new AtomicInteger();
   private final List<Trade> trades = new ArrayList<>();
   private EventStatus status;
   private String winningOptionKey;
-  private long nextTradeSeq = 1;
   private BigDecimal settlementCommission = BigDecimalOptions.ZERO_MONEY;
 
   public Event(
@@ -46,7 +48,7 @@ public final class Event {
     this.mechanism = mechanism;
     this.options = List.copyOf(options);
     this.marketMaker = marketMaker;
-    this.account = new Account(AccountType.EVENT, eventKey, BigDecimalOptions.ZERO_MONEY);
+    this.account = new Account(eventKey, BigDecimalOptions.ZERO_MONEY);
     this.status = status;
   }
 
@@ -114,20 +116,40 @@ public final class Event {
     this.winningOptionKey = winningOptionKey;
   }
 
-  public long getNextTradeSeq() {
-    return nextTradeSeq;
+  public Trade recordTrade(
+      Instant time,
+      String user,
+      Option option,
+      int quantity,
+      BigDecimal cost,
+      BigDecimal commission) {
+    var trade =
+        new Trade(
+            runningId.incrementAndGet(),
+            time,
+            user,
+            option.getKey(),
+            option.getName(),
+            quantity,
+            cost,
+            commission);
+    trades.add(trade);
+
+    return trade;
   }
 
-  public void setNextTradeSeq(long nextTradeSeq) {
-    this.nextTradeSeq = nextTradeSeq;
+  public BigDecimal tradeVolumeOf(String option) {
+    return trades.stream()
+        .filter(trade -> trade.optionKey().equalsIgnoreCase(option))
+        .map(Trade::sharesCost)
+        .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
   }
 
-  public BigDecimal getSettlementCommission() {
-    return settlementCommission;
-  }
-
-  public void setSettlementCommission(BigDecimal settlementCommission) {
-    this.settlementCommission = settlementCommission;
+  public BigDecimal getCommission() {
+    return trades.stream()
+        .map(Trade::commission)
+        .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add)
+        .add(settlementCommission);
   }
 
   public EventSummaryDTO toEventSummary() {

@@ -9,6 +9,7 @@ import market.guess.api.GuessMarketContext;
 import market.guess.api.LoadResultDTO;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.exception.GuessMarketException;
+import market.guess.service.domain.Event;
 import market.guess.service.repository.EventRepository;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
@@ -26,7 +27,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public List<EventSummaryDTO> listEvents() {
-    throw new UnsupportedOperationException("Unimplemented method 'listEvents'");
+    return eventRepository.getAllEvents().stream().map(Event::toEventSummary).toList();
   }
 
   @Override

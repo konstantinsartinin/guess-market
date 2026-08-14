@@ -5,4 +5,9 @@ import java.time.Instant;
 import market.guess.api.LedgerType;
 
 public record LedgerEntry(
-    Instant time, LedgerType type, BigDecimal amount, BigDecimal balanceAfter, String note) {}
+    int id,
+    Instant time,
+    LedgerType type,
+    BigDecimal amount,
+    BigDecimal balanceAfter,
+    String note) {}

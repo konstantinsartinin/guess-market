@@ -8,7 +8,7 @@ public final class User {
 
   public User(String name, BigDecimal initialBalance) {
     this.name = name;
-    this.account = new Account(AccountType.USER, name, initialBalance);
+    this.account = new Account(name, initialBalance);
   }
 
   public String getName() {
