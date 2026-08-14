@@ -24,4 +24,8 @@ public final class Account {
     this.balance = BigDecimalOptions.toMoney(initialBalance);
     this.clock = clock;
   }
+
+  public BigDecimal getBalance() {
+    return balance;
+  }
 }

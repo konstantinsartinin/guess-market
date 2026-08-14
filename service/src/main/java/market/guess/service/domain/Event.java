@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
+import market.guess.api.EventSummaryDTO;
 import market.guess.service.mechanism.TradingMechanism;
 
 public final class Event {
@@ -47,5 +48,99 @@ public final class Event {
     this.marketMaker = marketMaker;
     this.account = new Account(AccountType.EVENT, eventKey, BigDecimalOptions.ZERO_MONEY);
     this.status = status;
+  }
+
+  public String getEventKey() {
+    return eventKey;
+  }
+
+  public int getDisplayId() {
+    return displayId;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public int getCommissionPercent() {
+    return commissionPercent;
+  }
+
+  public CommissionTiming getCommissionTiming() {
+    return commissionTiming;
+  }
+
+  public TradingMechanism getMechanism() {
+    return mechanism;
+  }
+
+  public List<Option> getOptions() {
+    return options;
+  }
+
+  public List<String> getOptionsNames() {
+    return options.stream().map(Option::getName).toList();
+  }
+
+  public Account getAccount() {
+    return account;
+  }
+
+  public String getMarketMaker() {
+    return marketMaker;
+  }
+
+  public List<Trade> getTrades() {
+    return trades;
+  }
+
+  public EventStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(EventStatus status) {
+    this.status = status;
+  }
+
+  public String getWinningOptionKey() {
+    return winningOptionKey;
+  }
+
+  public void setWinningOptionKey(String winningOptionKey) {
+    this.winningOptionKey = winningOptionKey;
+  }
+
+  public long getNextTradeSeq() {
+    return nextTradeSeq;
+  }
+
+  public void setNextTradeSeq(long nextTradeSeq) {
+    this.nextTradeSeq = nextTradeSeq;
+  }
+
+  public BigDecimal getSettlementCommission() {
+    return settlementCommission;
+  }
+
+  public void setSettlementCommission(BigDecimal settlementCommission) {
+    this.settlementCommission = settlementCommission;
+  }
+
+  public EventSummaryDTO toEventSummary() {
+    return new EventSummaryDTO(
+        eventKey,
+        displayId,
+        name,
+        description,
+        commissionPercent,
+        commissionTiming,
+        mechanism.type(),
+        status,
+        getOptionsNames(),
+        account.getBalance().toPlainString());
   }
 }

@@ -1,13 +1,52 @@
 package market.guess.service.infrastructure.mapper;
 
+import java.util.ArrayList;
+import java.util.List;
+import market.guess.api.CommissionTiming;
+import market.guess.api.EventStatus;
 import market.guess.service.domain.Event;
+import market.guess.service.domain.Option;
+import market.guess.service.mechanism.LmsrTradingMechanism;
 import market.guess.service.model.v1.GMEvent;
 
 public final class EventMapperV1 implements Mapper<Event, GMEvent> {
 
   @Override
   public Event toDomain(GMEvent source) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'toDomain'");
+    return new Event(
+        getEventKey(source),
+        source.getId(),
+        joinName(source.getName()),
+        source.getDescription(),
+        source.getComision().getValue(),
+        getTiming(source.getComision().getType()),
+        new LmsrTradingMechanism(source.getGMMethod().getGMLMSR().getB()),
+        EventStatus.ACTIVE,
+        getOptions(source),
+        "");
+  }
+
+  private static String getEventKey(GMEvent event) {
+    return String.valueOf(event.getId());
+  }
+
+  private static String joinName(List<String> tokens) {
+    return tokens == null ? "" : String.join(" ", tokens);
+  }
+
+  private static CommissionTiming getTiming(String type) throws IllegalArgumentException {
+    return switch (type) {
+      case "on-close" -> CommissionTiming.ON_CLOSE;
+      case "on-purchase" -> CommissionTiming.ON_PURCHASE;
+      default -> throw new IllegalArgumentException("Unknown comision type: " + type);
+    };
+  }
+
+  private static List<Option> getOptions(GMEvent x) {
+    var ret = new ArrayList<Option>(x.getGMOptions().getGMOption().size());
+    for (var i = 0; i < x.getGMOptions().getGMOption().size(); i++) {
+      ret.add(new Option(getEventKey(x) + ":" + i, x.getGMOptions().getGMOption().get(i)));
+    }
+    return ret;
   }
 }
