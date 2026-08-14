@@ -7,4 +7,6 @@ public interface EventRepository {
   Event getEvent(String id);
 
   List<Event> getAllEvents();
+
+  void addEvent(Event event);
 }

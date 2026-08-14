@@ -5,7 +5,7 @@ import market.guess.service.LocalGuessMarketContext;
 import market.guess.service.TradingOperation;
 import market.guess.service.TradingOperationImpl;
 import market.guess.service.infrastructure.provider.Loader;
-import market.guess.service.infrastructure.provider.XMLLoader;
+import market.guess.service.infrastructure.provider.v1.XMLLoader;
 import market.guess.service.repository.EventRepository;
 import market.guess.service.repository.InMemoryEventRepository;
 import market.guess.service.repository.InMemoryUserRepository;

@@ -16,4 +16,10 @@ public final class InMemoryEventRepository implements EventRepository {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'getAllEvents'");
   }
+
+  @Override
+  public void addEvent(Event event) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'addEvent'");
+  }
 }

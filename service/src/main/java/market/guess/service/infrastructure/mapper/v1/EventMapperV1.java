@@ -1,4 +1,4 @@
-package market.guess.service.infrastructure.mapper;
+package market.guess.service.infrastructure.mapper.v1;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,10 +6,11 @@ import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.Option;
+import market.guess.service.infrastructure.mapper.Mapper;
 import market.guess.service.mechanism.LmsrTradingMechanism;
 import market.guess.service.model.v1.GMEvent;
 
-public final class EventMapperV1 implements Mapper<Event, GMEvent> {
+public final class EventMapperV1 implements Mapper<GMEvent, Event> {
 
   @Override
   public Event toDomain(GMEvent source) {
