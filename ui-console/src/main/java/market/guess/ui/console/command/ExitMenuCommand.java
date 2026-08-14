@@ -1,13 +1,13 @@
 package market.guess.ui.console.command;
 
-import market.guess.ui.console.io.OutputProvider;
+import market.guess.ui.console.io.InputProcessor;
 
 public final class ExitMenuCommand implements MenuCommand {
-  private final OutputProvider out;
+  private final InputProcessor io;
 
-  public ExitMenuCommand(OutputProvider out) {
+  public ExitMenuCommand(InputProcessor io) {
     super();
-    this.out = out;
+    this.io = io;
   }
 
   @Override
@@ -32,6 +32,6 @@ public final class ExitMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    out.println("Goodbye.");
+    io.println("Goodbye.");
   }
 }

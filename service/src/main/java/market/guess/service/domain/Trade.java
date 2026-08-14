@@ -9,7 +9,7 @@ public record Trade(
     String userName,
     String optionKey,
     String optionName,
-    int uantity,
+    int quantity,
     BigDecimal sharesCost,
     BigDecimal commission) {
 

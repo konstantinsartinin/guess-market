@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
 import market.guess.api.EventSummaryDTO;
@@ -22,7 +21,7 @@ public final class Event {
   private final Account account;
   private final String marketMaker;
 
-  private final AtomicInteger runningId = new AtomicInteger();
+  private int runningId;
   private final List<Trade> trades = new ArrayList<>();
   private EventStatus status;
   private String winningOptionKey;
@@ -125,7 +124,7 @@ public final class Event {
       BigDecimal commission) {
     var trade =
         new Trade(
-            runningId.incrementAndGet(),
+            ++runningId,
             time,
             user,
             option.getKey(),

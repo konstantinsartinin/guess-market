@@ -1,41 +1,52 @@
 package market.guess.ui.console.io;
 
-public final class InputProcessor {
-  private final OutputProvider out;
-  private final InputProvider in;
+import java.util.Scanner;
 
-  public InputProcessor(InputProvider in, OutputProvider out) {
-    super();
-    this.in = in;
-    this.out = out;
+public final class InputProcessor {
+  private final Scanner scanner = new Scanner(System.in);
+
+  public void print(Object object) {
+    IO.print(object);
+  }
+
+  public void println(Object object) {
+    IO.println(object);
+  }
+
+  public void newLine() {
+    IO.println("");
+  }
+
+  public void splashScreen() {
+    IO.println("<<-- GUESS MARKET -->>");
   }
 
   public String readLine(String prompt) {
-    out.print(prompt);
-    var line = in.nextLine();
+    print(prompt);
+    var line = nextLine();
 
     return line.trim();
   }
 
   public int readInt(String prompt, int min, int max) {
     while (true) {
-      var raw = in.nextLine();
+      var raw = nextLine();
       if (raw.isBlank()) {
-        out.println("Please enter a number between %d and %d.".formatted(min, max));
+        println("Please enter a number between %d and %d.".formatted(min, max));
         continue;
       }
       try {
         var value = Integer.parseInt(raw);
 
         if (value > max || value < min) {
-          out.println(
+          println(
               "%d is out of range, please enter a number between %d and %d."
                   .formatted(value, min, max));
           continue;
         }
         return value;
       } catch (NumberFormatException e) {
-        out.println(
+        println(
             "%s in not a number, please enter a number between %d and %d."
                 .formatted(raw, min, max));
         continue;
@@ -48,11 +59,15 @@ public final class InputProcessor {
       var raw = readLine(prompt);
 
       if (raw.isBlank()) {
-        out.println("Please enter a file path.");
+        println("Please enter a file path.");
         continue;
       }
 
       return raw;
     }
+  }
+
+  private String nextLine() {
+    return scanner.hasNextLine() ? scanner.nextLine() : null;
   }
 }

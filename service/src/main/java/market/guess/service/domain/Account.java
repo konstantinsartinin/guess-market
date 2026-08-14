@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import market.guess.api.LedgerType;
 
 public final class Account {
@@ -12,7 +11,7 @@ public final class Account {
   private final Clock clock;
   private final List<LedgerEntry> entries = new ArrayList<>();
   private BigDecimal balance;
-  private AtomicInteger runningId = new AtomicInteger();
+  private int runningId;
 
   public Account(String owner, BigDecimal initialBalance) {
     this(owner, initialBalance, Clock.systemUTC());
@@ -44,7 +43,6 @@ public final class Account {
   }
 
   private void record(LedgerType type, BigDecimal amount, String note) {
-    entries.add(
-        new LedgerEntry(runningId.incrementAndGet(), clock.instant(), type, amount, balance, note));
+    entries.add(new LedgerEntry(++runningId, clock.instant(), type, amount, balance, note));
   }
 }

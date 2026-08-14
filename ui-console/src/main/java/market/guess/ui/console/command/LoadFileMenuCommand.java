@@ -3,17 +3,14 @@ package market.guess.ui.console.command;
 import java.nio.file.Path;
 import market.guess.api.GuessMarketContext;
 import market.guess.ui.console.io.InputProcessor;
-import market.guess.ui.console.io.OutputProvider;
 
 public final class LoadFileMenuCommand implements MenuCommand {
   private final GuessMarketContext context;
-  private final OutputProvider out;
-  private final InputProcessor in;
+  private final InputProcessor io;
 
-  public LoadFileMenuCommand(GuessMarketContext context, InputProcessor in, OutputProvider out) {
+  public LoadFileMenuCommand(GuessMarketContext context, InputProcessor io) {
     this.context = context;
-    this.out = out;
-    this.in = in;
+    this.io = io;
   }
 
   @Override
@@ -33,18 +30,18 @@ public final class LoadFileMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    var path = in.readPath("Pleae enter the full file path to the XML file: ");
+    var path = io.readPath("Pleae enter the full file path to the XML file: ");
     var result = context.loadEvents(Path.of(path));
 
     if (result.success()) {
-      out.println("Loaded %d event(s) from %s.".formatted(result.eventsLoaded(), result.source()));
+      io.println("Loaded %d event(s) from %s.".formatted(result.eventsLoaded(), result.source()));
       return;
     }
 
-    out.println(
+    io.println(
         "The file was not loaded. %d problem(s) were found: ".formatted(result.issues().size()));
     for (var issue : result.issues()) {
-      out.println("    - %s: %s".formatted(issue.location(), issue.humanizedMessage()));
+      io.println("    - %s: %s".formatted(issue.location(), issue.humanizedMessage()));
     }
   }
 }

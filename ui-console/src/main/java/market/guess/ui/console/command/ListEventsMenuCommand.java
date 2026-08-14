@@ -2,16 +2,16 @@ package market.guess.ui.console.command;
 
 import market.guess.api.CommissionTiming;
 import market.guess.api.GuessMarketContext;
-import market.guess.ui.console.io.OutputProvider;
+import market.guess.ui.console.io.InputProcessor;
 
 public final class ListEventsMenuCommand implements MenuCommand {
   private final GuessMarketContext context;
-  private final OutputProvider out;
+  private final InputProcessor io;
 
-  public ListEventsMenuCommand(GuessMarketContext context, OutputProvider out) {
+  public ListEventsMenuCommand(GuessMarketContext context, InputProcessor io) {
     super();
     this.context = context;
-    this.out = out;
+    this.io = io;
   }
 
   @Override
@@ -34,14 +34,14 @@ public final class ListEventsMenuCommand implements MenuCommand {
     var events = context.listEvents();
 
     for (var event : events) {
-      out.newLine();
-      out.println("    %s".formatted(event.name()));
-      out.println("        %s".formatted(event.description()));
-      out.println(
+      io.newLine();
+      io.println("    %s".formatted(event.name()));
+      io.println("        %s".formatted(event.description()));
+      io.println(
           "        Commission: %d%% (%s)"
               .formatted(event.commissionPercent(), timing(event.commissionTiming())));
-      out.println("        Options:    " + String.join(" | ", event.optionNames()));
-      out.println("        Status:     " + event.status());
+      io.println("        Options:    " + String.join(" | ", event.optionNames()));
+      io.println("        Status:     " + event.status());
     }
   }
 
