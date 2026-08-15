@@ -1,40 +1,153 @@
 package market.guess.service.mechanism;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 import market.guess.api.MechanismType;
+import market.guess.service.domain.BigDecimalOptions;
 
 public final class OrderBookTradingMechanism implements TradingMechanism {
-  private final boolean allowMint;
+  public enum Side {
+    BUY,
+    SELL
+  }
+
+  private static final class RestingOrder {
+    private final BigDecimal price;
+    private int quantity;
+
+    private RestingOrder(BigDecimal price, int quantity) {
+      this.price = price;
+      this.quantity = quantity;
+    }
+  }
+
+  private final boolean allowMint; // ponytail: mint deferred — cross-option matching, its own pass
   private final int initial;
   private final int d;
+  private final List<List<RestingOrder>>
+      asks; // per option, ascending price (best = lowest, index 0)
+  private final List<List<RestingOrder>>
+      bids; // per option, descending price (best = highest, index 0)
+  private final BigDecimal[] lastTradePrice;
 
-  public OrderBookTradingMechanism(boolean allowMint, int initial, int d) {
-    super();
+  public OrderBookTradingMechanism(boolean allowMint, int initial, int d, int optionCount) {
     this.allowMint = allowMint;
     this.initial = initial;
     this.d = d;
+    this.asks = newBooks(optionCount);
+    this.bids = newBooks(optionCount);
+    this.lastTradePrice = new BigDecimal[optionCount];
+  }
+
+  private static List<List<RestingOrder>> newBooks(int optionCount) {
+    var books = new ArrayList<List<RestingOrder>>(optionCount);
+    for (var i = 0; i < optionCount; i++) books.add(new ArrayList<>());
+    return books;
   }
 
   @Override
-  public MechanismType type() {
+  public MechanismType getType() {
     return MechanismType.ORDER_BOOK;
   }
 
   @Override
-  public BigDecimal openingCost(int optionCount) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'openingCost'");
+  public BigDecimal openingCost() {
+    return BigDecimalOptions.toMoney(initial);
   }
 
   @Override
-  public BigDecimal costOfBuying(int[] q, int optionIndex, int quantity) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'costOfBuying'");
+  public TradeExecution buy(int optionIndex, int quantity) {
+    return match(optionIndex, Side.BUY, quantity, null, false);
+  }
+
+  /** Priced limit order — not on the shared interface, no engine call site yet. */
+  public TradeExecution placeOrder(int optionIndex, Side side, int quantity, BigDecimal price) {
+    if (price.signum() < 0 || price.compareTo(BigDecimal.valueOf(d)) > 0) {
+      throw new IllegalArgumentException("Price must be between 0 and " + d);
+    }
+    return match(optionIndex, side, quantity, price, true);
   }
 
   @Override
-  public double[] prices(int[] q) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'prices'");
+  public BigDecimal[] prices() {
+    var result = new BigDecimal[asks.size()];
+    for (var i = 0; i < result.length; i++) result[i] = priceFor(i);
+    return result;
+  }
+
+  private BigDecimal priceFor(int optionIndex) {
+    var bestBid = bestPrice(bids.get(optionIndex));
+    var bestAsk = bestPrice(asks.get(optionIndex));
+
+    if (bestBid != null && bestAsk != null) {
+      return BigDecimalOptions.toMoney(
+          bestBid.add(bestAsk).divide(BigDecimal.valueOf(2), 10, RoundingMode.HALF_EVEN));
+    }
+    if (bestBid != null) return BigDecimalOptions.toMoney(bestBid);
+    if (bestAsk != null) return BigDecimalOptions.toMoney(bestAsk);
+    if (lastTradePrice[optionIndex] != null) return lastTradePrice[optionIndex];
+
+    // No information yet: neutral 50/50 prior, same as LMSR's day-one price.
+    return BigDecimalOptions.toMoney(d / 2.0);
+  }
+
+  private static BigDecimal bestPrice(List<RestingOrder> book) {
+    return book.isEmpty() ? null : book.get(0).price;
+  }
+
+  private TradeExecution match(
+      int optionIndex, Side side, int quantity, BigDecimal limitPrice, boolean restRemainder) {
+    var opposing = side == Side.BUY ? asks.get(optionIndex) : bids.get(optionIndex);
+
+    var filled = 0;
+    var proceeds = BigDecimal.ZERO;
+    while (filled < quantity
+        && !opposing.isEmpty()
+        && crosses(side, opposing.get(0).price, limitPrice)) {
+      var top = opposing.get(0);
+      var take = Math.min(quantity - filled, top.quantity);
+
+      filled += take;
+      proceeds = proceeds.add(top.price.multiply(BigDecimal.valueOf(take)));
+      top.quantity -= take;
+      if (top.quantity == 0) opposing.remove(0);
+    }
+
+    if (filled > 0) {
+      lastTradePrice[optionIndex] =
+          BigDecimalOptions.toMoney(
+              proceeds.divide(BigDecimal.valueOf(filled), 10, RoundingMode.HALF_EVEN));
+    }
+    if (restRemainder && filled < quantity) {
+      var restingBook = side == Side.BUY ? bids.get(optionIndex) : asks.get(optionIndex);
+      restingBook.add(
+          insertionIndex(restingBook, side, limitPrice),
+          new RestingOrder(limitPrice, quantity - filled));
+    }
+
+    return new TradeExecution(filled, BigDecimalOptions.toMoney(proceeds));
+  }
+
+  private static boolean crosses(Side side, BigDecimal restingPrice, BigDecimal limitPrice) {
+    if (limitPrice == null) return true; // market order: any price crosses
+    return side == Side.BUY
+        ? restingPrice.compareTo(limitPrice) <= 0
+        : restingPrice.compareTo(limitPrice) >= 0;
+  }
+
+  private static int insertionIndex(List<RestingOrder> book, Side side, BigDecimal price) {
+    var i = 0;
+    while (i < book.size() && betterOrEqual(side, book.get(i).price, price)) i++;
+    return i;
+  }
+
+  private static boolean betterOrEqual(Side side, BigDecimal existing, BigDecimal incoming) {
+    return side == Side.BUY
+        ? existing.compareTo(incoming)
+            >= 0 // bids: descending, ties keep earlier order first (FIFO)
+        : existing.compareTo(incoming)
+            <= 0; // asks: ascending, ties keep earlier order first (FIFO)
   }
 }

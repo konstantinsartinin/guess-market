@@ -10,27 +10,20 @@ import market.guess.api.LoadResultDTO;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.exception.GuessMarketException;
 import market.guess.service.domain.Event;
+import market.guess.service.infrastructure.MarketContext;
 import market.guess.service.infrastructure.provider.Loader;
-import market.guess.service.repository.EventRepository;
-import market.guess.service.repository.UserRepository;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
-  private final EventRepository eventRepository;
-  private final UserRepository userRepository;
 
   private final TradingOperation tradingOperation;
-
+  private final MarketContext context;
   private final Loader provider;
 
   public LocalGuessMarketContext(
-      Loader provider,
-      EventRepository eventRepository,
-      UserRepository userRepository,
-      TradingOperation tradingOperation) {
+      Loader provider, MarketContext context, TradingOperation tradingOperation) {
     super();
     this.provider = provider;
-    this.eventRepository = eventRepository;
-    this.userRepository = userRepository;
+    this.context = context;
     this.tradingOperation = tradingOperation;
   }
 
@@ -41,7 +34,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public List<EventSummaryDTO> listEvents() {
-    return eventRepository.getAll().stream().map(Event::toEventSummary).toList();
+    return context.getEvents().getAll().stream().map(Event::toEventSummary).toList();
   }
 
   @Override
@@ -58,9 +51,9 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
   public PurchaseReceiptDTO buyShares(
       String userName, String eventKey, String optionKey, int quantity)
       throws GuessMarketException {
-    var optional = eventRepository.get(eventKey);
+    var optional = context.getEvents().get(eventKey);
 
-    var userOptional = userRepository.get(userName);
+    var userOptional = context.getUsers().get(userName);
     if (optional.isEmpty() || userOptional.isEmpty()) throw new GuessMarketException();
 
     var event = optional.get();
@@ -83,7 +76,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public void saveState(Path path) throws GuessMarketException {
-    throw new UnsupportedOperationException("Unimplemented method 'saveState'");
+    context.save();
   }
 
   @Override

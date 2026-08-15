@@ -8,10 +8,11 @@ import market.guess.api.LedgerType;
 
 public final class Account {
   private final String owner;
-  private final Clock clock;
   private final List<LedgerEntry> entries = new ArrayList<>();
   private BigDecimal balance;
   private int runningId;
+
+  private final Clock clock;
 
   public Account(String owner, BigDecimal initialBalance) {
     this(owner, initialBalance, Clock.systemUTC());
@@ -43,6 +44,6 @@ public final class Account {
   }
 
   private void record(LedgerType type, BigDecimal amount, String note) {
-    entries.add(new LedgerEntry(++runningId, clock.instant(), type, amount, balance, note));
+    entries.add(new LedgerEntry(runningId++, clock.instant(), type, amount, balance, note));
   }
 }

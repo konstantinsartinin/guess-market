@@ -84,7 +84,7 @@ public final class Event {
   }
 
   public List<String> getOptionsNames() {
-    return options.stream().map(Option::getName).toList();
+    return options.stream().map(Option::name).toList();
   }
 
   public Account getAccount() {
@@ -123,15 +123,7 @@ public final class Event {
       BigDecimal cost,
       BigDecimal commission) {
     var trade =
-        new Trade(
-            ++runningId,
-            time,
-            user,
-            option.getKey(),
-            option.getName(),
-            quantity,
-            cost,
-            commission);
+        new Trade(runningId++, time, user, option.key(), option.name(), quantity, cost, commission);
     trades.add(trade);
 
     return trade;
@@ -159,7 +151,7 @@ public final class Event {
         description,
         commissionPercent,
         commissionTiming,
-        mechanism.type(),
+        mechanism.getType(),
         status,
         getOptionsNames(),
         account.getBalance().toPlainString());
@@ -167,7 +159,7 @@ public final class Event {
 
   public Option getOption(String optionKey) {
     return options.stream()
-        .filter(option -> option.getKey().equalsIgnoreCase(optionKey))
+        .filter(option -> option.key().equalsIgnoreCase(optionKey))
         .findFirst()
         .orElseThrow(() -> new IllegalArgumentException("No such option."));
   }

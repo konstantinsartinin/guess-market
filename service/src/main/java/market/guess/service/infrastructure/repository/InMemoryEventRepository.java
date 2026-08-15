@@ -1,4 +1,4 @@
-package market.guess.service.repository;
+package market.guess.service.infrastructure.repository;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -14,6 +14,8 @@ public final class EventMapperV1 implements Mapper<GMEvent, Event> {
 
   @Override
   public Event toDomain(GMEvent source) {
+    var options = getOptions(source);
+
     return new Event(
         getEventKey(source),
         source.getId(),
@@ -21,9 +23,9 @@ public final class EventMapperV1 implements Mapper<GMEvent, Event> {
         source.getDescription(),
         source.getComision().getValue(),
         getTiming(source.getComision().getType()),
-        new LmsrTradingMechanism(source.getGMMethod().getGMLMSR().getB()),
+        new LmsrTradingMechanism(source.getGMMethod().getGMLMSR().getB(), options.size()),
         EventStatus.ACTIVE,
-        getOptions(source),
+        options,
         "");
   }
 

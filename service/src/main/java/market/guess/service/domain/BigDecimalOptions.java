@@ -12,7 +12,11 @@ public record BigDecimalOptions(int scale, RoundingMode roundingMode) {
     return value.setScale(DEFAULT.scale(), DEFAULT.roundingMode());
   }
 
-  public static BigDecimal toMoney(double v) {
-    return BigDecimal.valueOf(v).setScale(DEFAULT.scale(), DEFAULT.roundingMode());
+  public static BigDecimal toMoney(int value) {
+    return BigDecimal.valueOf(value).setScale(DEFAULT.scale(), DEFAULT.roundingMode());
+  }
+
+  public static BigDecimal toMoney(double value) {
+    return BigDecimal.valueOf(value).setScale(DEFAULT.scale(), DEFAULT.roundingMode());
   }
 }

@@ -20,14 +20,20 @@ public final class InputProcessor {
   }
 
   public void splashScreen() {
-    IO.println("<<-- GUESS MARKET -->>");
+    newLine();
+    IO.println("<<- GUESS MARKET ->>");
+  }
+
+  public void printState() {
+    nextLine();
+    println("    Option   |         Value | Shares ");
+
+    newLine();
   }
 
   public String readLine(String prompt) {
     print(prompt);
-    var line = nextLine();
-
-    return line.trim();
+    return nextLine().trim();
   }
 
   public int readInt(String prompt, int min, int max) {

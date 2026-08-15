@@ -9,9 +9,9 @@ import market.guess.service.domain.User;
 import market.guess.service.infrastructure.mapper.v1.EventMapperV1;
 import market.guess.service.infrastructure.provider.LoadValidator;
 import market.guess.service.infrastructure.provider.Loader;
+import market.guess.service.infrastructure.repository.EventRepository;
+import market.guess.service.infrastructure.repository.UserRepository;
 import market.guess.service.model.v1.GuessMarket;
-import market.guess.service.repository.EventRepository;
-import market.guess.service.repository.UserRepository;
 
 public final class XMLLoaderV1 implements Loader {
   private final JAXBContext context;

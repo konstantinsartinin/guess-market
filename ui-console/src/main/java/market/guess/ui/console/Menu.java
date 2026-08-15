@@ -1,5 +1,6 @@
 package market.guess.ui.console;
 
+import java.util.Comparator;
 import java.util.List;
 import market.guess.ui.console.command.MenuCommand;
 import market.guess.ui.console.io.InputProcessor;
@@ -10,7 +11,8 @@ public final class Menu implements Startable {
   private final List<MenuCommand> commands;
 
   public Menu(List<MenuCommand> commands, InputProcessor io) {
-    this.commands = commands;
+    this.commands =
+        commands.stream().sorted(Comparator.comparingInt(MenuCommand::getIndex)).toList();
     this.io = io;
   }
 
@@ -19,8 +21,11 @@ public final class Menu implements Startable {
     var max = commands.stream().mapToInt(MenuCommand::getIndex).max().orElse(0);
     io.splashScreen();
     while (true) {
-      printMenu();
 
+      io.newLine();
+      for (var command : commands) {
+        io.println("    [%d]->> %s".formatted(command.getIndex(), command.getName()));
+      }
       var selection = io.readInt("Choose a command: ", 1, max);
       var commandOptional = commands.stream().filter(c -> c.getIndex() == selection).findFirst();
 
@@ -32,19 +37,14 @@ public final class Menu implements Startable {
 
       command.execute();
 
-      if (command.isExit()) return;
+      if (command.isExit()) {
+        break;
+      }
     }
   }
 
   @Override
   public void stop() {
     // Do nothing.
-  }
-
-  private void printMenu() {
-    io.newLine();
-    for (var command : commands) {
-      io.println("    [%d]->> %s".formatted(command.getIndex(), command.getName()));
-    }
   }
 }

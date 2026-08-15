@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import market.guess.api.LedgerType;
 
-public record LedgerEntry(
+public final record LedgerEntry(
     int id,
     Instant time,
     LedgerType type,

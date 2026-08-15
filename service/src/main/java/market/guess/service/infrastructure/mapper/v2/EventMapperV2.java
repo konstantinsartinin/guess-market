@@ -18,6 +18,8 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
 
   @Override
   public Event toDomain(GMEvent source) {
+    var options = getOptions(source);
+
     return new Event(
         getEventKey(source),
         source.getId(),
@@ -25,9 +27,9 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
         source.getDescription(),
         source.getCommission().getValue(),
         getTiming(source.getCommission().getType()),
-        getMechanism(source),
+        getMechanism(source, options.size()),
         EventStatus.NOT_STARTED,
-        getOptions(source),
+        options,
         "");
   }
 
@@ -43,15 +45,16 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
     };
   }
 
-  private static TradingMechanism getMechanism(GMEvent source) {
+  private static TradingMechanism getMechanism(GMEvent source, int optionCount) {
     if (source.getGMMethod().getGMLMSR() instanceof GMLMSR lmsr) {
-      return new LmsrTradingMechanism(lmsr.getB());
+      return new LmsrTradingMechanism(lmsr.getB(), optionCount);
     }
     if (source.getGMMethod().getGMOrderBook() instanceof GMOrderBook orderBook) {
       return new OrderBookTradingMechanism(
           orderBook.getAllowMint().equalsIgnoreCase("true"),
           orderBook.getInitial(),
-          orderBook.getD());
+          orderBook.getD(),
+          optionCount);
     }
     throw new IllegalArgumentException();
   }

@@ -3,13 +3,13 @@ package market.guess.service.mechanism;
 import java.math.BigDecimal;
 import market.guess.api.MechanismType;
 
-public interface TradingMechanism {
+public sealed interface TradingMechanism permits LmsrTradingMechanism, OrderBookTradingMechanism {
 
-  MechanismType type();
+  MechanismType getType();
 
-  BigDecimal openingCost(int optionCount);
+  BigDecimal openingCost();
 
-  BigDecimal costOfBuying(int[] q, int optionIndex, int quantity);
+  TradeExecution buy(int optionIndex, int quantity);
 
-  double[] prices(int[] q);
+  BigDecimal[] prices();
 }
