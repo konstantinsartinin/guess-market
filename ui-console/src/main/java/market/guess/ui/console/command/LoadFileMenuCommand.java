@@ -25,8 +25,8 @@ public final class LoadFileMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    //    var path = io.readPath("Pleae enter the full file path to the XML file: ");
-    //  var result = context.loadEvents(Path.of(path));
+    // var path = io.readPath("Pleae enter the full file path to the XML file: ");
+    // var result = context.loadEvents(Path.of(path));
     var result =
         catalog.loadEvents(
             Path.of("/home/hex-dev/projects/guess-market/test-data/ex-1/multiple.xml"));
@@ -38,11 +38,6 @@ public final class LoadFileMenuCommand implements MenuCommand {
       return;
     }
 
-    io.println(
-        "The file was not loaded. %d problem(s) were found: "
-            .formatted(result.getData().issues().size()));
-    for (var issue : result.getData().issues()) {
-      io.println("    - %s: %s".formatted(issue.location(), issue.humanizedMessage()));
-    }
+    io.println("The file was not loaded, %s ".formatted(result.getMessage()));
   }
 }

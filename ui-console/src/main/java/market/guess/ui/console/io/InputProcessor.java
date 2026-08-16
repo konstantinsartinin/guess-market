@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.function.Function;
 import market.guess.api.MarketStateDTO;
+import market.guess.api.PurchaseReceiptDTO;
 
 public final class InputProcessor {
   private final Scanner scanner = new Scanner(System.in);
@@ -32,6 +33,8 @@ public final class InputProcessor {
             .formatted(
                 padAround("Option", 18), space(10), padLeft("Value", 8), padRight("Shares", 8)));
 
+    println("-".repeat(46));
+
     for (var market : state.markets()) {
       println(
           "%s|%s%s|%s"
@@ -43,8 +46,8 @@ public final class InputProcessor {
     }
     newLine();
 
-    print("Event ledger balance: ".formatted(state.accountBalance()));
-    print("Commission collected: ".formatted(state.commissionCollected()));
+    println("Event ledger balance: ".formatted(state.accountBalance()));
+    println("Commission collected: ".formatted(state.commissionCollected()));
   }
 
   private static String space(int width) {
@@ -135,5 +138,9 @@ public final class InputProcessor {
 
   private String nextLine() {
     return scanner.hasNextLine() ? scanner.nextLine() : null;
+  }
+
+  public void printReceipt(PurchaseReceiptDTO receipt) {
+    println(receipt);
   }
 }

@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
 import java.util.List;
+import market.guess.exception.GuessMarketException;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.User;
 import market.guess.service.infrastructure.adapter.InstantTypeAdapter;
@@ -41,21 +42,19 @@ public final class MarketContext {
     return users;
   }
 
-  public void save() {
+  public void save() throws GuessMarketException {
     var path = Paths.get("test-file.json");
 
     try {
       if (path.getParent() != null) Files.createDirectories(path.getParent());
       Files.writeString(
-          path,
-          GSON.toJson(new Wrapper(events.getAll(), users.getAll())),
-          StandardCharsets.UTF_8);
+          path, GSON.toJson(new Wrapper(events.getAll(), users.getAll())), StandardCharsets.UTF_8);
     } catch (IOException e) {
-
+      throw new GuessMarketException("Failed to sove the file.");
     }
   }
 
-  public void load() {
+  public void load() throws GuessMarketException {
     try {
       var wrapper =
           GSON.fromJson(
@@ -71,9 +70,10 @@ public final class MarketContext {
         users.add(user);
       }
 
-    } catch (JsonSyntaxException | IOException e) {
-      // TODO Auto-generated catch block
-      e.printStackTrace();
+    } catch (JsonSyntaxException e) {
+      throw new GuessMarketException("The JSON file is malformed.");
+    } catch (IOException e) {
+      throw new GuessMarketException("Unable the file.");
     }
   }
 }

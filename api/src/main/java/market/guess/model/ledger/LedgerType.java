@@ -1,4 +1,4 @@
-package market.guess.api;
+package market.guess.model.ledger;
 
 public enum LedgerType {
   SUBSIDY,

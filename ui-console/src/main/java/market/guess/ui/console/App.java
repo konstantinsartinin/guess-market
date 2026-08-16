@@ -1,9 +1,9 @@
 package market.guess.ui.console;
 
+import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
 import market.guess.service.LocalGuessMarketContext;
-import market.guess.service.TradingOperation;
-import market.guess.service.TradingOperationImpl;
+import market.guess.service.catalog.LocalCatalogContext;
 import market.guess.service.infrastructure.MarketContext;
 import market.guess.service.infrastructure.mapper.v1.EventMapperV1;
 import market.guess.service.infrastructure.provider.Loader;
@@ -31,10 +31,10 @@ public class App {
     pico.addComponent(EventRepository.class, InMemoryEventRepository.class);
     pico.addComponent(UserRepository.class, InMemoryUserRepository.class);
     pico.addComponent(MarketContext.class);
-    pico.addComponent(TradingOperation.class, TradingOperationImpl.class);
     pico.addComponent(EventMapperV1.class);
     pico.addComponent(Loader.class, XMLLoaderV1.class);
     pico.addComponent(GuessMarketContext.class, LocalGuessMarketContext.class);
+    pico.addComponent(CatalogContext.class, LocalCatalogContext.class);
 
     pico.addComponent(LoadFileMenuCommand.class);
     pico.addComponent(ListEventsMenuCommand.class);

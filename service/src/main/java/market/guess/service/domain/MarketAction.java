@@ -5,7 +5,7 @@ public record MarketAction(
 
   public static final String BUY = "BUY";
   public static final String SELL = "SELL";
-  public static final String CLOSE = "CLOSE";
+  public static final String SETTLE = "SETTLE";
 
   public static MarketAction buy(
       String at, String userName, String eventKey, String optionKey, long quantity) {
@@ -17,8 +17,8 @@ public record MarketAction(
     return new MarketAction(SELL, at, userName, eventKey, optionKey, quantity);
   }
 
-  public static MarketAction close(
+  public static MarketAction settle(
       String at, String userName, String eventKey, String winningOptionKey) {
-    return new MarketAction(CLOSE, at, userName, eventKey, winningOptionKey, 0);
+    return new MarketAction(SETTLE, at, userName, eventKey, winningOptionKey, 0);
   }
 }

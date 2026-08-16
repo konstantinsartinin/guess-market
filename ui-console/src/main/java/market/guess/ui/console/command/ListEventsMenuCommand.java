@@ -29,6 +29,7 @@ public final class ListEventsMenuCommand implements MenuCommand {
     var result = catalog.getAllEvents();
 
     if (!result.isSuccess()) {
+      io.println("Failed to list events due to %s.".formatted(result.getMessage()));
       return;
     }
     var events = result.getData();

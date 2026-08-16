@@ -1,16 +1,16 @@
 package market.guess.ui.console.command;
 
 import java.nio.file.Path;
-import market.guess.api.GuessMarketContext;
+import market.guess.api.CatalogContext;
 import market.guess.ui.console.io.InputProcessor;
 
 public final class LoadMarketStateMenuCommand implements MenuCommand {
-  private final GuessMarketContext context;
+  private final CatalogContext catalog;
   private final InputProcessor io;
 
-  public LoadMarketStateMenuCommand(GuessMarketContext context, InputProcessor io) {
+  public LoadMarketStateMenuCommand(CatalogContext catalog, InputProcessor io) {
     super();
-    this.context = context;
+    this.catalog = catalog;
     this.io = io;
   }
 
@@ -27,7 +27,7 @@ public final class LoadMarketStateMenuCommand implements MenuCommand {
   @Override
   public void execute() {
     var path = io.readPath("Which state file to load? ");
-    var result = context.restoreState(Path.of(path));
+    var result = catalog.restoreState(Path.of(path));
 
     if (result.isSuccess()) {
       io.println("Restored %d event(s) from %s.".formatted(result.getData().eventsLoaded(), path));

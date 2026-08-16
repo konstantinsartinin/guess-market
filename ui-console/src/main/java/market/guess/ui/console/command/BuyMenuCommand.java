@@ -1,8 +1,8 @@
 package market.guess.ui.console.command;
 
 import market.guess.api.CatalogContext;
-import market.guess.api.EventStatus;
 import market.guess.api.GuessMarketContext;
+import market.guess.model.event.EventStatus;
 import market.guess.ui.console.io.InputProcessor;
 
 public final class BuyMenuCommand implements MenuCommand {
@@ -59,14 +59,16 @@ public final class BuyMenuCommand implements MenuCommand {
         io.readSelect(
             "Choose a market: ",
             event.state().markets(),
-            o -> "%s [value %d, %d shares helds]".formatted(o.name(), o.price(), o.volume()));
+            o -> "%s [value %s, %s shares helds]".formatted(o.name(), o.price(), o.volume()));
 
     var amount = io.readInt("How many shares? ", 1, Integer.MAX_VALUE);
 
-    var receipt = context.buyShares("", event.summary().key(), market.key(), amount);
-    if (receipt.isSuccess()) return;
-
+    var buyResult = context.buyShares("Tester", event.summary().key(), market.key(), amount);
+    if (buyResult.isSuccess()) {
+      io.printReceipt(buyResult.getData());
+      return;
+    }
     io.newLine();
-    io.println("Purchase declined: %s".formatted(receipt.getMessage()));
+    io.println("Purchase declined: %s".formatted(buyResult.getMessage()));
   }
 }

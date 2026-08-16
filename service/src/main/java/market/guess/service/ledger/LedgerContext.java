@@ -2,7 +2,7 @@ package market.guess.service.ledger;
 
 import java.math.BigDecimal;
 import java.time.Clock;
-import market.guess.api.LedgerType;
+import market.guess.model.ledger.LedgerType;
 import market.guess.service.infrastructure.repository.UserRepository;
 
 public final class LedgerContext {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.MechanismType;
 import market.guess.service.domain.BigDecimalOptions;
+import market.guess.service.domain.Trade;
 
 public final class OrderBookTradingMechanism implements TradingMechanism {
   public enum Side {
@@ -58,12 +59,12 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public TradeExecution buy(int optionIndex, int quantity) {
+  public Trade buy(int optionIndex, int quantity) {
     return match(optionIndex, Side.BUY, quantity, null, false);
   }
 
   /** Priced limit order — not on the shared interface, no engine call site yet. */
-  public TradeExecution placeOrder(int optionIndex, Side side, int quantity, BigDecimal price) {
+  public Trade placeOrder(int optionIndex, Side side, int quantity, BigDecimal price) {
     if (price.signum() < 0 || price.compareTo(BigDecimal.valueOf(d)) > 0) {
       throw new IllegalArgumentException("Price must be between 0 and " + d);
     }
@@ -97,7 +98,7 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
     return book.isEmpty() ? null : book.get(0).price;
   }
 
-  private TradeExecution match(
+  private Trade match(
       int optionIndex, Side side, int quantity, BigDecimal limitPrice, boolean restRemainder) {
     var opposing = side == Side.BUY ? asks.get(optionIndex) : bids.get(optionIndex);
 
@@ -127,7 +128,8 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
           new RestingOrder(limitPrice, quantity - filled));
     }
 
-    return new TradeExecution(filled, BigDecimalOptions.toMoney(proceeds));
+    return new Trade(
+        filled, null, null, null, null, filled, BigDecimalOptions.toMoney(proceeds), proceeds);
   }
 
   private static boolean crosses(Side side, BigDecimal restingPrice, BigDecimal limitPrice) {

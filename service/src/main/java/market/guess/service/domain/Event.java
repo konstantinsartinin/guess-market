@@ -5,10 +5,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.CommissionTiming;
-import market.guess.api.EventStatus;
-import market.guess.api.EventSummaryDTO;
 import market.guess.api.MarketStateDTO;
 import market.guess.api.TradeRowDTO;
+import market.guess.model.event.EventStatus;
+import market.guess.model.event.EventSummaryDTO;
 import market.guess.service.ledger.Ledger;
 import market.guess.service.mechanism.TradingMechanism;
 
@@ -78,16 +78,12 @@ public final class Event {
     return commissionTiming;
   }
 
-  public TradingMechanism getMechanism() {
-    return mechanism;
-  }
-
   public List<Market> getMarkets() {
     return markets;
   }
 
   public List<String> getOptionsNames() {
-    return markets.stream().map(Market::getKey).toList();
+    return markets.stream().map(Market::getName).toList();
   }
 
   public Ledger getLedger() {
@@ -189,5 +185,17 @@ public final class Event {
         .filter(option -> option.getKey().equalsIgnoreCase(optionKey))
         .findFirst()
         .orElseThrow(() -> new IllegalArgumentException("No such option."));
+  }
+
+  public boolean canSettle(String userName) {
+    if (state != EventStatus.ACTIVE) return false;
+    if (marketMaker.equalsIgnoreCase(userName)) return true;
+
+    return false;
+  }
+
+  public BigDecimal getPayout() {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'getPayout'");
   }
 }

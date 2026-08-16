@@ -1,25 +1,21 @@
 package market.guess.service;
 
-import java.nio.file.Path;
-import java.util.List;
-import market.guess.api.AccountDTO;
-import market.guess.api.EventDetailDTO;
 import market.guess.api.GuessMarketContext;
-import market.guess.api.LoadResultDTO;
-import market.guess.api.ProblemDTO;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.api.Result;
+import market.guess.api.TradeRowDTO;
+import market.guess.model.event.EventDetailDTO;
 import market.guess.service.infrastructure.MarketContext;
+import market.guess.service.matching.OrderMatchingContext;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
-
-  private final TradingOperation tradingOperation;
+  private final OrderMatchingContext orderMatching;
   private final MarketContext context;
 
-  public LocalGuessMarketContext(MarketContext context, TradingOperation tradingOperation) {
+  public LocalGuessMarketContext(MarketContext context, OrderMatchingContext orderMatching) {
     super();
     this.context = context;
-    this.tradingOperation = tradingOperation;
+    this.orderMatching = orderMatching;
   }
 
   @Override
@@ -28,42 +24,46 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
     var optional = context.getEvents().get(eventKey);
 
     var userOptional = context.getUsers().get(userName);
-    if (optional.isEmpty() || userOptional.isEmpty()) Result.error("Unable to find user/event.");
+    if (optional.isEmpty() || userOptional.isEmpty())
+      return Result.error("Unable to find user/event.");
 
     var event = optional.get();
     var user = userOptional.get();
     var option = event.getOption(optionKey);
-    var trade = tradingOperation.buy(event, user, option, quantity);
-    return Result.ok(new PurchaseReceiptDTO());
+
+    var trades = orderMatching.submitOrder(user, event, option, quantity);
+    return Result.ok(
+        new PurchaseReceiptDTO(
+            trades.stream()
+                .map(
+                    t ->
+                        new TradeRowDTO(
+                            t.at().toString(),
+                            t.userName(),
+                            t.optionName(),
+                            String.valueOf(t.quantity()),
+                            t.totalPaid().toPlainString()))
+                .toList(),
+            event.toMarketState()));
   }
 
   @Override
-  public Result<EventDetailDTO> closeEvent(
+  public Result<EventDetailDTO> settleEvent(
       String userName, String eventKey, String winningOptionKey) {
-    throw new UnsupportedOperationException("Unimplemented method 'account'");
-  }
+    var optional = context.getEvents().get(eventKey);
 
-  @Override
-  public Result<AccountDTO> account(String userName) {
-    throw new UnsupportedOperationException("Unimplemented method 'account'");
-  }
+    if (optional.isEmpty()) return Result.error("Unknown event.");
 
-  @Override
-  public Result<Void> saveState(Path path) {
-    context.save();
-    return Result.ok();
-  }
+    var event = optional.get();
+    if (event.canSettle(userName)) {
 
-  @Override
-  public Result<LoadResultDTO> restoreState(Path path) {
+      var payout = event.getPayout();
 
-    try {
-      context.load();
-    } catch (Exception e) {
-      return Result.error(
-          "Failed to load.",
-          LoadResultDTO.failure(path.toString(), List.of(new ProblemDTO("", e.getMessage(), ""))));
+      return Result.ok(
+          new EventDetailDTO(
+              event.toEventSummary(), event.toMarketState(), event.getHistory(), ""));
     }
-    return Result.ok(LoadResultDTO.success(path.toString(), context.getEvents().getAll().size()));
+
+    return Result.error("Couldn't settle event.");
   }
 }

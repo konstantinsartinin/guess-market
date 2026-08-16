@@ -5,9 +5,9 @@ import jakarta.xml.bind.JAXBException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import market.guess.api.LoadResultDTO;
+import market.guess.api.Result;
 import market.guess.service.domain.User;
 import market.guess.service.infrastructure.mapper.v1.EventMapperV1;
-import market.guess.service.infrastructure.provider.LoadValidator;
 import market.guess.service.infrastructure.provider.Loader;
 import market.guess.service.infrastructure.repository.EventRepository;
 import market.guess.service.infrastructure.repository.UserRepository;
@@ -34,11 +34,11 @@ public final class XMLLoaderV1 implements Loader {
   }
 
   @Override
-  public LoadResultDTO load(Path path) {
-    var validator = new LoadValidator();
+  public Result<LoadResultDTO> load(Path path) {
+
     if (path.getFileName() == null
         || !path.getFileName().toString().toLowerCase().endsWith(".xml")) {
-      validator.append("NOT_XML", "The file must be an XML.", path.toString());
+      return Result.error("NOT_XML", "The file must be an XML.");
     }
 
     try (var stream = Files.newInputStream(path)) {
@@ -51,11 +51,9 @@ public final class XMLLoaderV1 implements Loader {
 
       userRepository.add(new User("Tester", 9_999_999));
 
-      return LoadResultDTO.success(path.toString(), eventRepository.getAll().size());
+      return Result.ok(new LoadResultDTO(path.toString(), eventRepository.getAll().size()));
     } catch (Exception e) {
-      validator.append("UNREADABLE", "The file could not be read.", path.toString());
+      return Result.error("UNREADABLE", "The file could not be read.");
     }
-
-    return LoadResultDTO.failure(path.toString(), validator.getIssues());
   }
 }

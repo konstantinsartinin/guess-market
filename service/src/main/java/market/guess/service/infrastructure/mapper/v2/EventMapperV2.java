@@ -3,7 +3,7 @@ package market.guess.service.infrastructure.mapper.v2;
 import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.CommissionTiming;
-import market.guess.api.EventStatus;
+import market.guess.model.event.EventStatus;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.Market;
 import market.guess.service.infrastructure.mapper.Mapper;
