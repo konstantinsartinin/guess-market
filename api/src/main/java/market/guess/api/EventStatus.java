@@ -1,7 +1,7 @@
 package market.guess.api;
 
 public enum EventStatus {
-  NOT_STARTED,
+  DRAFT,
   ACTIVE,
-  CLOSED
+  SETTLED
 }

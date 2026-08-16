@@ -9,4 +9,6 @@ public interface Repository<T> {
   Optional<T> get(String id);
 
   List<T> getAll();
+
+  void clear();
 }

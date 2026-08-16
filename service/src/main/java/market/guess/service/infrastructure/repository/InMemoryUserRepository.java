@@ -24,4 +24,9 @@ public final class InMemoryUserRepository implements UserRepository {
   public List<User> getAll() {
     return Collections.unmodifiableList(users);
   }
+
+  @Override
+  public void clear() {
+    users.clear();
+  }
 }

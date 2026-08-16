@@ -20,8 +20,8 @@ public final class Menu implements Startable {
   public void start() {
     var max = commands.stream().mapToInt(MenuCommand::getIndex).max().orElse(0);
     io.splashScreen();
-    while (true) {
 
+    while (true) {
       io.newLine();
       for (var command : commands) {
         io.println("    [%d]->> %s".formatted(command.getIndex(), command.getName()));

@@ -3,7 +3,7 @@ package market.guess.api;
 import java.util.List;
 
 public record EventSummaryDTO(
-    String eventKey,
+    String key,
     int displayId,
     String name,
     String description,

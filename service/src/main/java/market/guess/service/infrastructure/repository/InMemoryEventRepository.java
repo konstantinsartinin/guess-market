@@ -24,4 +24,9 @@ public final class InMemoryEventRepository implements EventRepository {
   public List<Event> getAll() {
     return Collections.unmodifiableList(events);
   }
+
+  @Override
+  public void clear() {
+    events.clear();
+  }
 }

@@ -4,83 +4,66 @@ import java.nio.file.Path;
 import java.util.List;
 import market.guess.api.AccountDTO;
 import market.guess.api.EventDetailDTO;
-import market.guess.api.EventSummaryDTO;
 import market.guess.api.GuessMarketContext;
 import market.guess.api.LoadResultDTO;
+import market.guess.api.ProblemDTO;
 import market.guess.api.PurchaseReceiptDTO;
-import market.guess.exception.GuessMarketException;
-import market.guess.service.domain.Event;
+import market.guess.api.Result;
 import market.guess.service.infrastructure.MarketContext;
-import market.guess.service.infrastructure.provider.Loader;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
 
   private final TradingOperation tradingOperation;
   private final MarketContext context;
-  private final Loader provider;
 
-  public LocalGuessMarketContext(
-      Loader provider, MarketContext context, TradingOperation tradingOperation) {
+  public LocalGuessMarketContext(MarketContext context, TradingOperation tradingOperation) {
     super();
-    this.provider = provider;
     this.context = context;
     this.tradingOperation = tradingOperation;
   }
 
   @Override
-  public LoadResultDTO loadEvents(Path path) {
-    return provider.load(path);
-  }
-
-  @Override
-  public List<EventSummaryDTO> listEvents() {
-    return context.getEvents().getAll().stream().map(Event::toEventSummary).toList();
-  }
-
-  @Override
-  public boolean isLoaded() {
-    throw new UnsupportedOperationException("Unimplemented method 'isLoaded'");
-  }
-
-  @Override
-  public EventDetailDTO getEvent(String eventKey) {
-    throw new UnsupportedOperationException("Unimplemented method 'getEvent'");
-  }
-
-  @Override
-  public PurchaseReceiptDTO buyShares(
-      String userName, String eventKey, String optionKey, int quantity)
-      throws GuessMarketException {
+  public Result<PurchaseReceiptDTO> buyShares(
+      String userName, String eventKey, String optionKey, int quantity) {
     var optional = context.getEvents().get(eventKey);
 
     var userOptional = context.getUsers().get(userName);
-    if (optional.isEmpty() || userOptional.isEmpty()) throw new GuessMarketException();
+    if (optional.isEmpty() || userOptional.isEmpty()) Result.error("Unable to find user/event.");
 
     var event = optional.get();
     var user = userOptional.get();
     var option = event.getOption(optionKey);
     var trade = tradingOperation.buy(event, user, option, quantity);
-    return new PurchaseReceiptDTO();
+    return Result.ok(new PurchaseReceiptDTO());
   }
 
   @Override
-  public EventDetailDTO closeEvent(String userName, String eventKey, String winningOptionKey)
-      throws GuessMarketException {
+  public Result<EventDetailDTO> closeEvent(
+      String userName, String eventKey, String winningOptionKey) {
     throw new UnsupportedOperationException("Unimplemented method 'account'");
   }
 
   @Override
-  public AccountDTO account(String userName) {
+  public Result<AccountDTO> account(String userName) {
     throw new UnsupportedOperationException("Unimplemented method 'account'");
   }
 
   @Override
-  public void saveState(Path path) throws GuessMarketException {
+  public Result<Void> saveState(Path path) {
     context.save();
+    return Result.ok();
   }
 
   @Override
-  public LoadResultDTO restoreState(Path path) {
-    throw new UnsupportedOperationException("Unimplemented method 'restoreState'");
+  public Result<LoadResultDTO> restoreState(Path path) {
+
+    try {
+      context.load();
+    } catch (Exception e) {
+      return Result.error(
+          "Failed to load.",
+          LoadResultDTO.failure(path.toString(), List.of(new ProblemDTO("", e.getMessage(), ""))));
+    }
+    return Result.ok(LoadResultDTO.success(path.toString(), context.getEvents().getAll().size()));
   }
 }

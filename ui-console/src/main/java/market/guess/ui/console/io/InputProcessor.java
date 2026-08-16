@@ -3,6 +3,7 @@ package market.guess.ui.console.io;
 import java.util.List;
 import java.util.Scanner;
 import java.util.function.Function;
+import market.guess.api.MarketStateDTO;
 
 public final class InputProcessor {
   private final Scanner scanner = new Scanner(System.in);
@@ -21,14 +22,45 @@ public final class InputProcessor {
 
   public void splashScreen() {
     newLine();
-    IO.println("<<- GUESS MARKET ->>");
+    IO.println(padLeft("<<- GUESS MARKET ->>", 36));
   }
 
-  public void printState() {
-    nextLine();
-    println("    Option   |         Value | Shares ");
-
+  public void printState(MarketStateDTO state) {
     newLine();
+    println(
+        "%s|%s%s|%s"
+            .formatted(
+                padAround("Option", 18), space(10), padLeft("Value", 8), padRight("Shares", 8)));
+
+    for (var market : state.markets()) {
+      println(
+          "%s|%s%s|%s"
+              .formatted(
+                  padAround(market.name(), 18),
+                  space(10),
+                  padLeft(market.price(), 8),
+                  padRight(market.volume(), 8)));
+    }
+    newLine();
+
+    print("Event ledger balance: ".formatted(state.accountBalance()));
+    print("Commission collected: ".formatted(state.commissionCollected()));
+  }
+
+  private static String space(int width) {
+    return " ".repeat(width);
+  }
+
+  private static String padAround(String input, int width) {
+    return input.length() >= width ? input : padRight(padLeft(input, width / 2), width / 2);
+  }
+
+  private static String padRight(String input, int width) {
+    return input.length() >= width ? input : input + " ".repeat(width - input.length());
+  }
+
+  private static String padLeft(String input, int width) {
+    return input.length() >= width ? input : " ".repeat(width - input.length()) + input;
   }
 
   public String readLine(String prompt) {
@@ -92,7 +124,6 @@ public final class InputProcessor {
   }
 
   public <T> T readSelect(String prompt, List<T> items, Function<T, String> function) {
-
     for (var i = 0; i < items.size(); i++) {
       IO.println("   [%d]->> %s".formatted(i + 1, function.apply(items.get(i))));
     }

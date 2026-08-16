@@ -1,4 +1,4 @@
-package market.guess.service.domain;
+package market.guess.service.ledger;
 
 import java.math.BigDecimal;
 import java.time.Instant;

@@ -1,16 +1,16 @@
 package market.guess.ui.console.command;
 
+import market.guess.api.CatalogContext;
 import market.guess.api.CommissionTiming;
-import market.guess.api.GuessMarketContext;
 import market.guess.ui.console.io.InputProcessor;
 
 public final class ListEventsMenuCommand implements MenuCommand {
-  private final GuessMarketContext context;
+  private final CatalogContext catalog;
   private final InputProcessor io;
 
-  public ListEventsMenuCommand(GuessMarketContext context, InputProcessor io) {
+  public ListEventsMenuCommand(CatalogContext catalog, InputProcessor io) {
     super();
-    this.context = context;
+    this.catalog = catalog;
     this.io = io;
   }
 
@@ -25,13 +25,13 @@ public final class ListEventsMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    return !context.listEvents().isEmpty();
-  }
-
-  @Override
   public void execute() {
-    var events = context.listEvents();
+    var result = catalog.getAllEvents();
+
+    if (!result.isSuccess()) {
+      return;
+    }
+    var events = result.getData();
 
     for (var event : events) {
       io.newLine();

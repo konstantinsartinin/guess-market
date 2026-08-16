@@ -5,8 +5,6 @@ public interface MenuCommand {
 
   String getName();
 
-  boolean allowed();
-
   void execute();
 
   default boolean isExit() {

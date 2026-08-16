@@ -5,6 +5,6 @@ import java.util.List;
 public record MarketStateDTO(
     String eventKey,
     MechanismType mechanism,
-    List<OptionStateDTO> options,
+    List<MarketDTO> markets,
     String accountBalance,
     String commissionCollected) {}

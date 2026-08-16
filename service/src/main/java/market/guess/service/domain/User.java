@@ -1,10 +1,11 @@
 package market.guess.service.domain;
 
 import java.math.BigDecimal;
+import market.guess.service.ledger.Ledger;
 
 public final class User {
   private final String name;
-  private final Account account;
+  private final Ledger account;
 
   public User(String name, int initialBalance) {
     this(name, BigDecimalOptions.toMoney(initialBalance));
@@ -12,14 +13,14 @@ public final class User {
 
   public User(String name, BigDecimal initialBalance) {
     this.name = name;
-    this.account = new Account(name, initialBalance);
+    this.account = new Ledger(name, initialBalance);
   }
 
   public String getName() {
     return name;
   }
 
-  public Account getAccount() {
+  public Ledger getLedger() {
     return account;
   }
 }

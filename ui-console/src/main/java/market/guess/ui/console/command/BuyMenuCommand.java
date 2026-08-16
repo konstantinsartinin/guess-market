@@ -1,17 +1,19 @@
 package market.guess.ui.console.command;
 
+import market.guess.api.CatalogContext;
 import market.guess.api.EventStatus;
 import market.guess.api.GuessMarketContext;
-import market.guess.exception.GuessMarketException;
 import market.guess.ui.console.io.InputProcessor;
 
 public final class BuyMenuCommand implements MenuCommand {
   private final GuessMarketContext context;
+  private final CatalogContext catalog;
   private final InputProcessor io;
 
-  public BuyMenuCommand(GuessMarketContext context, InputProcessor io) {
+  public BuyMenuCommand(GuessMarketContext context, CatalogContext catalog, InputProcessor io) {
     super();
     this.context = context;
+    this.catalog = catalog;
     this.io = io;
   }
 
@@ -26,49 +28,45 @@ public final class BuyMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'allowed'");
-  }
-
-  @Override
   public void execute() {
-    var active =
-        context.listEvents().stream()
-            .filter(event -> event.status() == EventStatus.ACTIVE)
-            .toList();
+    var result = catalog.getAllEvents();
+
+    if (!result.isSuccess()) {
+      io.println("Failed to list events");
+      return;
+    }
+
+    var events = result.getData();
+    var active = events.stream().filter(event -> event.status() == EventStatus.ACTIVE).toList();
 
     if (active.isEmpty()) {
       io.println("There are currently no active events to trade on.");
       return;
     }
 
-    var pick =
-        io.readSelect(
-            "Pick an event: ",
-            active,
-            event -> "[%d] %s".formatted(event.displayId(), event.name()));
+    var pick = io.readSelect("Pick an event: ", active, event -> "%s".formatted(event.name()));
 
-    var event = context.getEvent(pick.eventKey());
-
+    var result2 = catalog.getEvent(pick.key());
+    var event = result2.getData();
     if (event == null) {
       io.println("That event is no longer available.");
       return;
     }
 
-    // TODO: print state
+    io.printState(event.state());
 
-    var option =
+    var market =
         io.readSelect(
-            "Choose an option: ", event.state().options(), o -> "%s [value %d, %d shares helds]");
+            "Choose a market: ",
+            event.state().markets(),
+            o -> "%s [value %d, %d shares helds]".formatted(o.name(), o.price(), o.volume()));
 
     var amount = io.readInt("How many shares? ", 1, Integer.MAX_VALUE);
 
-    try {
-      var receipt = context.buyShares("", option.optionKey(), option.optionKey(), amount);
-    } catch (GuessMarketException e) {
-      io.newLine();
-      io.println("Purchase declined: %s".formatted(e.getMessage()));
-    }
+    var receipt = context.buyShares("", event.summary().key(), market.key(), amount);
+    if (receipt.isSuccess()) return;
+
+    io.newLine();
+    io.println("Purchase declined: %s".formatted(receipt.getMessage()));
   }
 }

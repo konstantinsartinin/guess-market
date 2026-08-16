@@ -25,12 +25,6 @@ public final class SaveMarketStateMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'allowed'");
-  }
-
-  @Override
   public void execute() {
     var path = io.readPath("Save to: ");
 

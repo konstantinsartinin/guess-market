@@ -2,16 +2,23 @@ package market.guess.service.infrastructure;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
+import java.util.List;
+import market.guess.service.domain.Event;
+import market.guess.service.domain.User;
 import market.guess.service.infrastructure.adapter.InstantTypeAdapter;
 import market.guess.service.infrastructure.repository.EventRepository;
 import market.guess.service.infrastructure.repository.UserRepository;
 
 public final class MarketContext {
+  record Wrapper(List<Event> events, List<User> users) {}
+
   private final EventRepository events;
   private final UserRepository users;
 
@@ -39,11 +46,34 @@ public final class MarketContext {
 
     try {
       if (path.getParent() != null) Files.createDirectories(path.getParent());
-      Files.writeString(path, GSON.toJson(events), StandardCharsets.UTF_8);
+      Files.writeString(
+          path,
+          GSON.toJson(new Wrapper(events.getAll(), users.getAll())),
+          StandardCharsets.UTF_8);
     } catch (IOException e) {
 
     }
   }
 
-  public void load() {}
+  public void load() {
+    try {
+      var wrapper =
+          GSON.fromJson(
+              Files.readString(Path.of("test-file.json"), StandardCharsets.UTF_8), Wrapper.class);
+      events.clear();
+      users.clear();
+
+      for (var event : wrapper.events()) {
+        events.add(event);
+      }
+
+      for (var user : wrapper.users()) {
+        users.add(user);
+      }
+
+    } catch (JsonSyntaxException | IOException e) {
+      // TODO Auto-generated catch block
+      e.printStackTrace();
+    }
+  }
 }

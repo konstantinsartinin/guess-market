@@ -7,6 +7,9 @@ import java.util.List;
 import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
 import market.guess.api.EventSummaryDTO;
+import market.guess.api.MarketStateDTO;
+import market.guess.api.TradeRowDTO;
+import market.guess.service.ledger.Ledger;
 import market.guess.service.mechanism.TradingMechanism;
 
 public final class Event {
@@ -17,13 +20,13 @@ public final class Event {
   private final int commissionPercent;
   private final CommissionTiming commissionTiming;
   private final TradingMechanism mechanism;
-  private final List<Option> options;
-  private final Account account;
+  private final List<Market> markets;
+  private final Ledger ledger;
   private final String marketMaker;
 
   private int runningId;
   private final List<Trade> trades = new ArrayList<>();
-  private EventStatus status;
+  private EventStatus state;
   private String winningOptionKey;
   private BigDecimal settlementCommission = BigDecimalOptions.ZERO_MONEY;
 
@@ -36,7 +39,7 @@ public final class Event {
       CommissionTiming commissionTiming,
       TradingMechanism mechanism,
       EventStatus status,
-      List<Option> options,
+      List<Market> markets,
       String marketMaker) {
     this.eventKey = eventKey;
     this.displayId = displayId;
@@ -45,10 +48,10 @@ public final class Event {
     this.commissionPercent = commissionPercent;
     this.commissionTiming = commissionTiming;
     this.mechanism = mechanism;
-    this.options = List.copyOf(options);
+    this.markets = markets;
     this.marketMaker = marketMaker;
-    this.account = new Account(eventKey, BigDecimalOptions.ZERO_MONEY);
-    this.status = status;
+    this.ledger = new Ledger(eventKey, BigDecimalOptions.ZERO_MONEY);
+    this.state = status;
   }
 
   public String getEventKey() {
@@ -79,16 +82,16 @@ public final class Event {
     return mechanism;
   }
 
-  public List<Option> getOptions() {
-    return options;
+  public List<Market> getMarkets() {
+    return markets;
   }
 
   public List<String> getOptionsNames() {
-    return options.stream().map(Option::name).toList();
+    return markets.stream().map(Market::getKey).toList();
   }
 
-  public Account getAccount() {
-    return account;
+  public Ledger getLedger() {
+    return ledger;
   }
 
   public String getMarketMaker() {
@@ -99,12 +102,12 @@ public final class Event {
     return trades;
   }
 
-  public EventStatus getStatus() {
-    return status;
+  public EventStatus getState() {
+    return state;
   }
 
-  public void setStatus(EventStatus status) {
-    this.status = status;
+  public void setState(EventStatus status) {
+    this.state = status;
   }
 
   public String getWinningOptionKey() {
@@ -118,12 +121,13 @@ public final class Event {
   public Trade recordTrade(
       Instant time,
       String user,
-      Option option,
+      Market option,
       int quantity,
       BigDecimal cost,
       BigDecimal commission) {
     var trade =
-        new Trade(runningId++, time, user, option.key(), option.name(), quantity, cost, commission);
+        new Trade(
+            runningId++, time, user, option.getKey(), option.getName(), quantity, cost, commission);
     trades.add(trade);
 
     return trade;
@@ -143,6 +147,20 @@ public final class Event {
         .add(settlementCommission);
   }
 
+  public List<TradeRowDTO> getHistory() {
+    var history = new ArrayList<TradeRowDTO>();
+    for (var trade : trades.reversed()) {
+      history.add(
+          new TradeRowDTO(
+              trade.at().toString(),
+              trade.userName(),
+              trade.optionName(),
+              String.valueOf(trade.quantity()),
+              trade.sharesCost().toPlainString()));
+    }
+    return history;
+  }
+
   public EventSummaryDTO toEventSummary() {
     return new EventSummaryDTO(
         eventKey,
@@ -152,14 +170,23 @@ public final class Event {
         commissionPercent,
         commissionTiming,
         mechanism.getType(),
-        status,
+        state,
         getOptionsNames(),
-        account.getBalance().toPlainString());
+        ledger.getBalance().toPlainString());
   }
 
-  public Option getOption(String optionKey) {
-    return options.stream()
-        .filter(option -> option.key().equalsIgnoreCase(optionKey))
+  public MarketStateDTO toMarketState() {
+    return new MarketStateDTO(
+        eventKey,
+        mechanism.getType(),
+        markets.stream().map(Market::toMarket).toList(),
+        String.valueOf(ledger.getBalance()),
+        "");
+  }
+
+  public Market getOption(String optionKey) {
+    return markets.stream()
+        .filter(option -> option.getKey().equalsIgnoreCase(optionKey))
         .findFirst()
         .orElseThrow(() -> new IllegalArgumentException("No such option."));
   }

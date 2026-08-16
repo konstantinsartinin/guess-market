@@ -23,12 +23,6 @@ public final class SettleEventMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'allowed'");
-  }
-
-  @Override
   public void execute() {
     // TODO Auto-generated method stub
     throw new UnsupportedOperationException("Unimplemented method 'execute'");

@@ -5,7 +5,7 @@ import java.util.List;
 import market.guess.api.CommissionTiming;
 import market.guess.api.EventStatus;
 import market.guess.service.domain.Event;
-import market.guess.service.domain.Option;
+import market.guess.service.domain.Market;
 import market.guess.service.infrastructure.mapper.Mapper;
 import market.guess.service.mechanism.LmsrTradingMechanism;
 import market.guess.service.mechanism.OrderBookTradingMechanism;
@@ -28,7 +28,7 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
         source.getCommission().getValue(),
         getTiming(source.getCommission().getType()),
         getMechanism(source, options.size()),
-        EventStatus.NOT_STARTED,
+        EventStatus.DRAFT,
         options,
         "");
   }
@@ -59,10 +59,10 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
     throw new IllegalArgumentException();
   }
 
-  private static List<Option> getOptions(GMEvent x) {
-    var ret = new ArrayList<Option>(x.getGMOptions().getGMOption().size());
+  private static List<Market> getOptions(GMEvent x) {
+    var ret = new ArrayList<Market>(x.getGMOptions().getGMOption().size());
     for (var i = 0; i < x.getGMOptions().getGMOption().size(); i++) {
-      ret.add(new Option(getEventKey(x) + ":" + i, x.getGMOptions().getGMOption().get(i)));
+      ret.add(new Market(getEventKey(x) + ":" + i, x.getGMOptions().getGMOption().get(i)));
     }
     return ret;
   }

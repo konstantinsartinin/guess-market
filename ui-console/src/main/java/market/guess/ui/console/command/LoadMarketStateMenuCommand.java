@@ -1,6 +1,18 @@
 package market.guess.ui.console.command;
 
+import java.nio.file.Path;
+import market.guess.api.GuessMarketContext;
+import market.guess.ui.console.io.InputProcessor;
+
 public final class LoadMarketStateMenuCommand implements MenuCommand {
+  private final GuessMarketContext context;
+  private final InputProcessor io;
+
+  public LoadMarketStateMenuCommand(GuessMarketContext context, InputProcessor io) {
+    super();
+    this.context = context;
+    this.io = io;
+  }
 
   @Override
   public int getIndex() {
@@ -13,14 +25,12 @@ public final class LoadMarketStateMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'allowed'");
-  }
-
-  @Override
   public void execute() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'execute'");
+    var path = io.readPath("Which state file to load? ");
+    var result = context.restoreState(Path.of(path));
+
+    if (result.isSuccess()) {
+      io.println("Restored %d event(s) from %s.".formatted(result.getData().eventsLoaded(), path));
+    }
   }
 }

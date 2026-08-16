@@ -21,11 +21,6 @@ public final class ExitMenuCommand implements MenuCommand {
   }
 
   @Override
-  public boolean allowed() {
-    return true;
-  }
-
-  @Override
   public boolean isExit() {
     return true;
   }
