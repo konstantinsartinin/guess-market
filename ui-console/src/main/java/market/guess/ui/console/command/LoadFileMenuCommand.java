@@ -25,11 +25,8 @@ public final class LoadFileMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    // var path = io.readPath("Pleae enter the full file path to the XML file: ");
-    // var result = context.loadEvents(Path.of(path));
-    var result =
-        catalog.loadEvents(
-            Path.of("/home/hex-dev/projects/guess-market/test-data/ex-1/multiple.xml"));
+    var path = io.readPath("Pleae enter the full file path to the XML file: ");
+    var result = catalog.loadEvents(Path.of(path));
 
     if (result.isSuccess()) {
       io.println(

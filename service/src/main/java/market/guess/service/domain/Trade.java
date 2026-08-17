@@ -6,10 +6,10 @@ import java.time.Instant;
 public record Trade(
     int id,
     Instant at,
-    String userName,
-    String optionKey,
-    String optionName,
-    int quantity,
+    String buyerUserName,
+    String marketKey,
+    String marketName,
+    long quantity,
     BigDecimal sharesCost,
     BigDecimal commission) {
 

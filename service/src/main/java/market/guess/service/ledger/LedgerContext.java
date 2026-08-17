@@ -3,17 +3,13 @@ package market.guess.service.ledger;
 import java.math.BigDecimal;
 import java.time.Clock;
 import market.guess.model.ledger.LedgerType;
-import market.guess.service.infrastructure.repository.UserRepository;
+import market.guess.service.catalog.infrastructure.repository.UserRepository;
 
 public final class LedgerContext {
   private final Clock clock;
   private final UserRepository users;
 
   private int runningId;
-
-  public LedgerContext(UserRepository users) {
-    this(users, Clock.systemUTC());
-  }
 
   public LedgerContext(UserRepository users, Clock clock) {
     super();

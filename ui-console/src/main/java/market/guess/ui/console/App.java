@@ -1,17 +1,27 @@
 package market.guess.ui.console;
 
+import java.time.Clock;
 import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
 import market.guess.service.LocalGuessMarketContext;
 import market.guess.service.catalog.LocalCatalogContext;
-import market.guess.service.infrastructure.MarketContext;
-import market.guess.service.infrastructure.mapper.v1.EventMapperV1;
-import market.guess.service.infrastructure.provider.Loader;
-import market.guess.service.infrastructure.provider.v1.XMLLoaderV1;
-import market.guess.service.infrastructure.repository.EventRepository;
-import market.guess.service.infrastructure.repository.InMemoryEventRepository;
-import market.guess.service.infrastructure.repository.InMemoryUserRepository;
-import market.guess.service.infrastructure.repository.UserRepository;
+import market.guess.service.catalog.infrastructure.MarketContext;
+import market.guess.service.catalog.infrastructure.mapper.v1.EventMapperV1;
+import market.guess.service.catalog.infrastructure.provider.Loader;
+import market.guess.service.catalog.infrastructure.provider.v1.XMLLoaderV1;
+import market.guess.service.catalog.infrastructure.repository.EventRepository;
+import market.guess.service.catalog.infrastructure.repository.InMemoryEventRepository;
+import market.guess.service.catalog.infrastructure.repository.InMemoryUserRepository;
+import market.guess.service.catalog.infrastructure.repository.UserRepository;
+import market.guess.service.fulfillment.FulfillmentContext;
+import market.guess.service.fulfillment.LocalFulfillmentContext;
+import market.guess.service.ledger.LedgerContext;
+import market.guess.service.matching.LocalMatchingEngine;
+import market.guess.service.matching.MatchingEngine;
+import market.guess.service.risk.LocalRiskEngine;
+import market.guess.service.risk.RiskEngine;
+import market.guess.service.settlement.LocalSettlementContext;
+import market.guess.service.settlement.SettlementContext;
 import market.guess.ui.console.command.BuyMenuCommand;
 import market.guess.ui.console.command.EventDetailsMenuCommand;
 import market.guess.ui.console.command.ExitMenuCommand;
@@ -35,6 +45,13 @@ public class App {
     pico.addComponent(Loader.class, XMLLoaderV1.class);
     pico.addComponent(GuessMarketContext.class, LocalGuessMarketContext.class);
     pico.addComponent(CatalogContext.class, LocalCatalogContext.class);
+    pico.addComponent(LedgerContext.class);
+    pico.addComponent(RiskEngine.class, LocalRiskEngine.class);
+    pico.addComponent(MatchingEngine.class, LocalMatchingEngine.class);
+    pico.addComponent(FulfillmentContext.class, LocalFulfillmentContext.class);
+    pico.addComponent(SettlementContext.class, LocalSettlementContext.class);
+
+    pico.addComponent(Clock.class, Clock.systemUTC());
 
     pico.addComponent(LoadFileMenuCommand.class);
     pico.addComponent(ListEventsMenuCommand.class);

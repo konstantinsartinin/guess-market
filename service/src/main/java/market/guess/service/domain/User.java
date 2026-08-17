@@ -1,6 +1,7 @@
 package market.guess.service.domain;
 
 import java.math.BigDecimal;
+import market.guess.service.helpers.BigDecimalOptions;
 import market.guess.service.ledger.Ledger;
 
 public final class User {

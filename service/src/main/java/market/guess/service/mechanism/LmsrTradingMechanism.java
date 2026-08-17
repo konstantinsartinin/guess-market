@@ -1,17 +1,30 @@
 package market.guess.service.mechanism;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.Arrays;
+import java.util.List;
 import market.guess.api.MechanismType;
-import market.guess.service.domain.BigDecimalOptions;
+import market.guess.service.domain.Event;
+import market.guess.service.domain.Market;
+import market.guess.service.domain.Trade;
+import market.guess.service.helpers.BigDecimalOptions;
 
 public final class LmsrTradingMechanism implements TradingMechanism {
   private final int liquidity;
   private final int[] q;
 
+  private final Clock clock;
+
   public LmsrTradingMechanism(int liquidity, int optionCount) {
+    this(liquidity, optionCount, Clock.systemUTC());
+  }
+
+  public LmsrTradingMechanism(int liquidity, int optionCount, Clock clock) {
+    super();
     this.liquidity = liquidity;
     this.q = new int[optionCount];
+    this.clock = clock;
   }
 
   @Override
@@ -20,12 +33,8 @@ public final class LmsrTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public BigDecimal openingCost() {
-    return BigDecimalOptions.toMoney(cost(new int[q.length]));
-  }
-
-  @Override
-  public TradeExecution buy(int optionIndex, int quantity) {
+  public List<Trade> buy(Event event, Market market, long quantity) {
+    var optionIndex = event.getMarkets().indexOf(market);
     var before = cost(q);
 
     var after = q.clone();
@@ -34,7 +43,16 @@ public final class LmsrTradingMechanism implements TradingMechanism {
 
     q[optionIndex] += quantity;
 
-    return new TradeExecution(quantity, BigDecimalOptions.toMoney(delta));
+    return List.of(
+        new Trade(
+            0,
+            clock.instant(),
+            null,
+            market.getKey(),
+            market.getName(),
+            quantity,
+            BigDecimalOptions.toMoney(delta),
+            null));
   }
 
   @Override

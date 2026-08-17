@@ -6,7 +6,7 @@ import market.guess.model.event.EventDetailDTO;
 import market.guess.model.event.EventSummaryDTO;
 
 public interface CatalogContext {
-  Result<LoadResultDTO> loadEvents(Path path);
+  Result<LoadResult> loadEvents(Path path);
 
   Result<List<EventSummaryDTO>> getAllEvents();
 
@@ -14,5 +14,5 @@ public interface CatalogContext {
 
   Result<Void> saveState(Path path);
 
-  Result<LoadResultDTO> restoreState(Path path);
+  Result<LoadResult> restoreState(Path path);
 }

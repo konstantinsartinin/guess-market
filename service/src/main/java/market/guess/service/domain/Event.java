@@ -5,10 +5,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.CommissionTiming;
+import market.guess.api.MarketDTO;
 import market.guess.api.MarketStateDTO;
 import market.guess.api.TradeRowDTO;
 import market.guess.model.event.EventStatus;
 import market.guess.model.event.EventSummaryDTO;
+import market.guess.service.helpers.BigDecimalOptions;
+import market.guess.service.helpers.InstantOptions;
 import market.guess.service.ledger.Ledger;
 import market.guess.service.mechanism.TradingMechanism;
 
@@ -52,6 +55,10 @@ public final class Event {
     this.marketMaker = marketMaker;
     this.ledger = new Ledger(eventKey, BigDecimalOptions.ZERO_MONEY);
     this.state = status;
+  }
+
+  public TradingMechanism getMechanism() {
+    return mechanism;
   }
 
   public String getEventKey() {
@@ -118,7 +125,7 @@ public final class Event {
       Instant time,
       String user,
       Market option,
-      int quantity,
+      long quantity,
       BigDecimal cost,
       BigDecimal commission) {
     var trade =
@@ -131,7 +138,7 @@ public final class Event {
 
   public BigDecimal tradeVolumeOf(String option) {
     return trades.stream()
-        .filter(trade -> trade.optionKey().equalsIgnoreCase(option))
+        .filter(trade -> trade.marketKey().equalsIgnoreCase(option))
         .map(Trade::sharesCost)
         .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
   }
@@ -148,9 +155,9 @@ public final class Event {
     for (var trade : trades.reversed()) {
       history.add(
           new TradeRowDTO(
-              trade.at().toString(),
-              trade.userName(),
-              trade.optionName(),
+              InstantOptions.humanize(trade.at()),
+              trade.buyerUserName(),
+              trade.marketName(),
               String.valueOf(trade.quantity()),
               trade.sharesCost().toPlainString()));
     }
@@ -172,12 +179,18 @@ public final class Event {
   }
 
   public MarketStateDTO toMarketState() {
+    var prices = mechanism.prices();
+    var marketDTOs = new ArrayList<MarketDTO>();
+    for (var i = 0; i < markets.size(); i++) {
+      marketDTOs.add(markets.get(i).toMarket(prices[i]));
+    }
+
     return new MarketStateDTO(
         eventKey,
         mechanism.getType(),
-        markets.stream().map(Market::toMarket).toList(),
+        marketDTOs,
         String.valueOf(ledger.getBalance()),
-        "");
+        String.valueOf(getCommission()));
   }
 
   public Market getOption(String optionKey) {
@@ -194,8 +207,7 @@ public final class Event {
     return false;
   }
 
-  public BigDecimal getPayout() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'getPayout'");
+  public void addSettlementCommission(BigDecimal amount) {
+    this.settlementCommission = settlementCommission.add(amount);
   }
 }

@@ -1,5 +1,6 @@
 package market.guess.ui.console.command;
 
+import java.math.BigDecimal;
 import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
 import market.guess.model.event.EventStatus;
@@ -63,7 +64,9 @@ public final class BuyMenuCommand implements MenuCommand {
 
     var amount = io.readInt("How many shares? ", 1, Integer.MAX_VALUE);
 
-    var buyResult = context.buyShares("Tester", event.summary().key(), market.key(), amount);
+    var buyResult =
+        context.placeOrder(
+            "Tester", event.summary().key(), market.key(), new BigDecimal(market.price()), amount);
     if (buyResult.isSuccess()) {
       io.printReceipt(buyResult.getData());
       return;

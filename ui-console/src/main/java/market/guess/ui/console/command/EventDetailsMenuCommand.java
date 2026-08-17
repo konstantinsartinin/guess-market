@@ -51,5 +51,6 @@ public final class EventDetailsMenuCommand implements MenuCommand {
     }
 
     io.printState(event.state());
+    io.printHistory(event.history());
   }
 }

@@ -5,8 +5,10 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.MechanismType;
-import market.guess.service.domain.BigDecimalOptions;
+import market.guess.service.domain.Event;
+import market.guess.service.domain.Market;
 import market.guess.service.domain.Trade;
+import market.guess.service.helpers.BigDecimalOptions;
 
 public final class OrderBookTradingMechanism implements TradingMechanism {
   public enum Side {
@@ -54,13 +56,9 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public BigDecimal openingCost() {
-    return BigDecimalOptions.toMoney(initial);
-  }
-
-  @Override
-  public Trade buy(int optionIndex, int quantity) {
-    return match(optionIndex, Side.BUY, quantity, null, false);
+  public List<Trade> buy(Event event, Market market, long quantity) {
+    var optionIndex = event.getMarkets().indexOf(market);
+    return List.of(match(optionIndex, Side.BUY, (int) quantity, null, false));
   }
 
   /** Priced limit order — not on the shared interface, no engine call site yet. */

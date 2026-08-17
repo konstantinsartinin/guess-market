@@ -1,26 +1,44 @@
 package market.guess.service;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import market.guess.api.GuessMarketContext;
 import market.guess.api.PurchaseReceiptDTO;
 import market.guess.api.Result;
 import market.guess.api.TradeRowDTO;
 import market.guess.model.event.EventDetailDTO;
-import market.guess.service.infrastructure.MarketContext;
-import market.guess.service.matching.OrderMatchingContext;
+import market.guess.service.catalog.infrastructure.MarketContext;
+import market.guess.service.domain.Order;
+import market.guess.service.fulfillment.FulfillmentContext;
+import market.guess.service.helpers.InstantOptions;
+import market.guess.service.matching.MatchingEngine;
+import market.guess.service.risk.RiskEngine;
+import market.guess.service.settlement.SettlementContext;
 
 public final class LocalGuessMarketContext implements GuessMarketContext {
-  private final OrderMatchingContext orderMatching;
   private final MarketContext context;
+  private final RiskEngine risk;
+  private final MatchingEngine matching;
+  private final FulfillmentContext fulfillment;
+  private final SettlementContext settlement;
 
-  public LocalGuessMarketContext(MarketContext context, OrderMatchingContext orderMatching) {
+  public LocalGuessMarketContext(
+      MarketContext context,
+      RiskEngine risk,
+      MatchingEngine matching,
+      FulfillmentContext fulfillment,
+      SettlementContext settlement) {
     super();
     this.context = context;
-    this.orderMatching = orderMatching;
+    this.risk = risk;
+    this.matching = matching;
+    this.fulfillment = fulfillment;
+    this.settlement = settlement;
   }
 
   @Override
-  public Result<PurchaseReceiptDTO> buyShares(
-      String userName, String eventKey, String optionKey, int quantity) {
+  public Result<PurchaseReceiptDTO> placeOrder(
+      String userName, String eventKey, String optionKey, BigDecimal price, long quantity) {
     var optional = context.getEvents().get(eventKey);
 
     var userOptional = context.getUsers().get(userName);
@@ -30,17 +48,22 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
     var event = optional.get();
     var user = userOptional.get();
     var option = event.getOption(optionKey);
+    var order = new Order(Instant.now(), event, option, price, quantity);
 
-    var trades = orderMatching.submitOrder(user, event, option, quantity);
+    var riskResult = risk.check(user, order);
+    if (!riskResult.isSuccess()) return Result.error(riskResult.getMessage());
+
+    var rawTrades = matching.match(order);
+    var trades = fulfillment.fulfill(user, order, rawTrades);
     return Result.ok(
         new PurchaseReceiptDTO(
             trades.stream()
                 .map(
                     t ->
                         new TradeRowDTO(
-                            t.at().toString(),
-                            t.userName(),
-                            t.optionName(),
+                            InstantOptions.humanize(t.at()),
+                            t.buyerUserName(),
+                            t.marketName(),
                             String.valueOf(t.quantity()),
                             t.totalPaid().toPlainString()))
                 .toList(),
@@ -56,12 +79,14 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
     var event = optional.get();
     if (event.canSettle(userName)) {
-
-      var payout = event.getPayout();
+      settlement.settle(event, winningOptionKey);
 
       return Result.ok(
           new EventDetailDTO(
-              event.toEventSummary(), event.toMarketState(), event.getHistory(), ""));
+              event.toEventSummary(),
+              event.toMarketState(),
+              event.getHistory(),
+              event.getWinningOptionKey()));
     }
 
     return Result.error("Couldn't settle event.");

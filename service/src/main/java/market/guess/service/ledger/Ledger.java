@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import market.guess.service.domain.BigDecimalOptions;
+import market.guess.service.helpers.BigDecimalOptions;
 
 public final class Ledger {
   private final String owner;
@@ -31,5 +31,6 @@ public final class Ledger {
 
   public void record(LedgerEntry entry) {
     entries.add(entry);
+    this.balance = entry.balanceAfter();
   }
 }

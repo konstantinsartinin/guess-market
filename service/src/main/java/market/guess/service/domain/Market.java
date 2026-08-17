@@ -1,12 +1,13 @@
 package market.guess.service.domain;
 
+import java.math.BigDecimal;
 import market.guess.api.MarketDTO;
 
 public final class Market {
   private final String key;
   private final String name;
 
-  private int volume;
+  private long volume;
 
   public Market(String key, String name) {
     super();
@@ -22,11 +23,15 @@ public final class Market {
     return key;
   }
 
-  public int getVolume() {
+  public long getVolume() {
     return volume;
   }
 
-  public MarketDTO toMarket() {
-    return new MarketDTO(key, name, "", String.valueOf(volume));
+  public void addVolume(long quantity) {
+    volume += quantity;
+  }
+
+  public MarketDTO toMarket(BigDecimal price) {
+    return new MarketDTO(key, name, price.toPlainString(), String.valueOf(volume));
   }
 }

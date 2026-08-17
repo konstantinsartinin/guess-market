@@ -5,8 +5,16 @@ import java.util.Scanner;
 import java.util.function.Function;
 import market.guess.api.MarketStateDTO;
 import market.guess.api.PurchaseReceiptDTO;
+import market.guess.api.TradeRowDTO;
 
 public final class InputProcessor {
+  private static final int OPTION_WIDTH = 18;
+  private static final int VALUE_WIDTH = 10;
+  private static final int SHARES_WIDTH = 8;
+  private static final int QTY_WIDTH = 6;
+  private static final int PAID_WIDTH = 8;
+  private static final int AT_WIDTH = 20;
+
   private final Scanner scanner = new Scanner(System.in);
 
   public void print(Object object) {
@@ -28,34 +36,24 @@ public final class InputProcessor {
 
   public void printState(MarketStateDTO state) {
     newLine();
-    println(
-        "%s|%s%s|%s"
-            .formatted(
-                padAround("Option", 18), space(10), padLeft("Value", 8), padRight("Shares", 8)));
-
-    println("-".repeat(46));
+    println(marketRow("Option", "Value", "Shares"));
+    println("-".repeat(OPTION_WIDTH + VALUE_WIDTH + SHARES_WIDTH + 2));
 
     for (var market : state.markets()) {
-      println(
-          "%s|%s%s|%s"
-              .formatted(
-                  padAround(market.name(), 18),
-                  space(10),
-                  padLeft(market.price(), 8),
-                  padRight(market.volume(), 8)));
+      println(marketRow(market.name(), market.price(), market.volume()));
     }
     newLine();
 
-    println("Event ledger balance: ".formatted(state.accountBalance()));
-    println("Commission collected: ".formatted(state.commissionCollected()));
+    println("Event ledger balance: %s".formatted(state.accountBalance()));
+    println("Commission collected: %s".formatted(state.commissionCollected()));
   }
 
-  private static String space(int width) {
-    return " ".repeat(width);
-  }
-
-  private static String padAround(String input, int width) {
-    return input.length() >= width ? input : padRight(padLeft(input, width / 2), width / 2);
+  private static String marketRow(String option, String value, String shares) {
+    return "%s|%s|%s"
+        .formatted(
+            padRight(option, OPTION_WIDTH),
+            padLeft(value, VALUE_WIDTH),
+            padLeft(shares, SHARES_WIDTH));
   }
 
   private static String padRight(String input, int width) {
@@ -141,6 +139,41 @@ public final class InputProcessor {
   }
 
   public void printReceipt(PurchaseReceiptDTO receipt) {
-    println(receipt);
+    newLine();
+    println("Purchase confirmed:");
+    println(tradeRow("Option", "Qty", "Paid", "At"));
+    println("-".repeat(OPTION_WIDTH + QTY_WIDTH + PAID_WIDTH + AT_WIDTH + 3));
+
+    for (var trade : receipt.trades()) {
+      println(tradeRow(trade.optionName(), trade.quantity(), trade.pricePaid(), trade.at()));
+    }
+
+    printState(receipt.stateAfter());
+  }
+
+  public void printHistory(List<TradeRowDTO> history) {
+    newLine();
+    println("Trade history (newest first):");
+
+    if (history.isEmpty()) {
+      println("No trades yet.");
+      return;
+    }
+
+    println(tradeRow("Option", "Qty", "Paid", "At"));
+    println("-".repeat(OPTION_WIDTH + QTY_WIDTH + PAID_WIDTH + AT_WIDTH + 3));
+
+    for (var trade : history) {
+      println(tradeRow(trade.optionName(), trade.quantity(), trade.pricePaid(), trade.at()));
+    }
+  }
+
+  private static String tradeRow(String option, String qty, String paid, String at) {
+    return "%s|%s|%s|%s"
+        .formatted(
+            padRight(option, OPTION_WIDTH),
+            padLeft(qty, QTY_WIDTH),
+            padLeft(paid, PAID_WIDTH),
+            padRight(at, AT_WIDTH));
   }
 }
