@@ -10,6 +10,7 @@ import market.guess.model.event.EventDetailDTO;
 import market.guess.service.catalog.infrastructure.MarketContext;
 import market.guess.service.domain.Order;
 import market.guess.service.fulfillment.FulfillmentContext;
+import market.guess.service.helpers.BigDecimalOptions;
 import market.guess.service.helpers.InstantOptions;
 import market.guess.service.matching.MatchingEngine;
 import market.guess.service.risk.RiskEngine;
@@ -55,6 +56,20 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
     var rawTrades = matching.match(order);
     var trades = fulfillment.fulfill(user, order, rawTrades);
+
+    var totalSharesCost =
+        trades.stream()
+            .map(t -> t.sharesCost())
+            .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
+    var totalCommission =
+        trades.stream()
+            .map(t -> t.commission())
+            .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
+    var totalPaid =
+        trades.stream()
+            .map(t -> t.totalPaid())
+            .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
+
     return Result.ok(
         new PurchaseReceiptDTO(
             trades.stream()
@@ -65,8 +80,11 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
                             t.buyerUserName(),
                             t.marketName(),
                             String.valueOf(t.quantity()),
-                            t.totalPaid().toPlainString()))
+                            t.sharesCost().toPlainString()))
                 .toList(),
+            totalSharesCost.toPlainString(),
+            totalCommission.toPlainString(),
+            totalPaid.toPlainString(),
             event.toMarketState()));
   }
 

@@ -15,7 +15,12 @@ RUNTIME_LIB_DIRS="pico jaxb gson"
 
 MAIN_CLASS="market.guess.ui.console.App"
 
-JAVA_HOME_DIR=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java\.home = //p')
+JAVA_HOME_DIR=$(java -XshowSettings:properties -version 2>&1 | tr -d '\r' | sed -n 's/^ *java\.home = //p')
+case "$(uname -s)" in
+  CYGWIN*|MINGW*|MSYS*)
+    JAVA_HOME_DIR=$(cygpath -u "$JAVA_HOME_DIR" 2>/dev/null || echo "$JAVA_HOME_DIR")
+    ;;
+esac
 JAR="$JAVA_HOME_DIR/bin/jar"
 [ -x "$JAR" ] || JAR="$JAVA_HOME_DIR/bin/jar.exe"
 if [ ! -x "$JAR" ]; then

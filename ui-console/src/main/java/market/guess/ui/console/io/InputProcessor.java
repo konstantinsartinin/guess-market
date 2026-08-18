@@ -20,20 +20,20 @@ public final class InputProcessor {
   private final Scanner scanner = new Scanner(System.in);
 
   public void print(Object object) {
-    IO.print(object);
+    System.out.print(object);
   }
 
   public void println(Object object) {
-    IO.println(object);
+    System.out.println(object);
   }
 
   public void newLine() {
-    IO.println("");
+    System.out.println("");
   }
 
   public void splashScreen() {
     newLine();
-    IO.println(padLeft("<<- GUESS MARKET ->>", 36));
+    System.out.println(padLeft("<<- GUESS MARKET ->>", 36));
   }
 
   public void printState(MarketStateDTO state) {
@@ -68,7 +68,8 @@ public final class InputProcessor {
 
   public String readLine(String prompt) {
     print(prompt);
-    return nextLine().trim();
+    var line = nextLine();
+    return line != null ? line.trim() : "";
   }
 
   public int readInt(String prompt, int min, int max) {
@@ -80,7 +81,6 @@ public final class InputProcessor {
       }
       try {
         var value = Integer.parseInt(raw);
-
         if (value > max || value < min) {
           println(
               "%d is out of range, please enter a number between %d and %d."
@@ -90,9 +90,8 @@ public final class InputProcessor {
         return value;
       } catch (NumberFormatException e) {
         println(
-            "%s in not a number, please enter a number between %d and %d."
+            "'%s' is not a valid number, please enter a number between %d and %d."
                 .formatted(raw, min, max));
-        continue;
       }
     }
   }
@@ -100,12 +99,10 @@ public final class InputProcessor {
   public Path readPath(String prompt) {
     while (true) {
       var raw = readLine(prompt);
-
       if (raw.isBlank()) {
         println("Please enter a file path.");
         continue;
       }
-
       try {
         return Path.of(unquote(raw));
       } catch (InvalidPathException e) {
@@ -126,7 +123,6 @@ public final class InputProcessor {
   public boolean readYesNo(String prompt) {
     while (true) {
       var raw = readLine("%s [Y/N]: ".formatted(prompt)).toLowerCase();
-
       switch (raw) {
         case "y", "yes" -> {
           return true;
@@ -134,14 +130,14 @@ public final class InputProcessor {
         case "n", "no" -> {
           return false;
         }
-        default -> IO.println("Please answer y/yes or n/no.");
+        default -> println("Please answer y/yes or n/no.");
       }
     }
   }
 
   public <T> T readSelect(String prompt, List<T> items, Function<T, String> function) {
     for (var i = 0; i < items.size(); i++) {
-      IO.println("   [%d]->> %s".formatted(i + 1, function.apply(items.get(i))));
+      println("   [%d]->> %s".formatted(i + 1, function.apply(items.get(i))));
     }
 
     var pick = readInt(prompt, 1, items.size());
@@ -156,12 +152,16 @@ public final class InputProcessor {
   public void printReceipt(PurchaseReceiptDTO receipt) {
     newLine();
     println("Purchase confirmed:");
-    println(tradeRow("Option", "Qty", "Paid", "At"));
+    println(tradeRow("Option", "Qty", "Cost", "At"));
     println("-".repeat(OPTION_WIDTH + QTY_WIDTH + PAID_WIDTH + AT_WIDTH + 3));
 
     for (var trade : receipt.trades()) {
       println(tradeRow(trade.optionName(), trade.quantity(), trade.pricePaid(), trade.at()));
     }
+    newLine();
+    println("Shares cost:       %s".formatted(receipt.sharesCost()));
+    println("Commission paid:   %s".formatted(receipt.commissionPaid()));
+    println("Total amount paid: %s".formatted(receipt.totalPaid()));
 
     printState(receipt.stateAfter());
   }
@@ -175,7 +175,7 @@ public final class InputProcessor {
       return;
     }
 
-    println(tradeRow("Option", "Qty", "Paid", "At"));
+    println(tradeRow("Option", "Qty", "Cost", "At"));
     println("-".repeat(OPTION_WIDTH + QTY_WIDTH + PAID_WIDTH + AT_WIDTH + 3));
 
     for (var trade : history) {
@@ -192,3 +192,4 @@ public final class InputProcessor {
             padRight(at, AT_WIDTH));
   }
 }
+

@@ -25,13 +25,17 @@ public final class SaveMarketStateMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    var path = io.readPath("Save to: ");
+    var path = io.readPath("Please enter full path to save file (without or with .json extension): ");
 
-    try {
-      catalog.saveState(path);
-      io.println("Saved current state to %s.".formatted(path));
-    } catch (Exception e) {
-      io.println("Failed to save: %s".formatted(e.getMessage()));
+    var result = catalog.saveState(path);
+    if (result.isSuccess()) {
+      io.println("Successfully saved current market state to %s.".formatted(path));
+    } else {
+      var msg =
+          result.getDetails() != null && !result.getDetails().isBlank()
+              ? result.getDetails()
+              : result.getMessage();
+      io.println("Failed to save state: %s".formatted(msg));
     }
   }
 }

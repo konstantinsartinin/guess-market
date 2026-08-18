@@ -19,8 +19,8 @@ public final class EventMapperV1 implements Mapper<GMEvent, Event> {
     return new Event(
         getEventKey(source),
         source.getId(),
-        joinName(source.getName()),
-        source.getDescription(),
+        joinName(source.getName()).trim(),
+        source.getDescription() != null ? source.getDescription().trim() : "",
         source.getComision().getValue(),
         getTiming(source.getComision().getType()),
         new LmsrTradingMechanism(source.getGMMethod().getGMLMSR().getB(), options.size()),
@@ -38,17 +38,20 @@ public final class EventMapperV1 implements Mapper<GMEvent, Event> {
   }
 
   private static CommissionTiming getTiming(String type) throws IllegalArgumentException {
-    return switch (type) {
+    if (type == null) throw new IllegalArgumentException("Commission type cannot be null");
+    return switch (type.toLowerCase().trim()) {
       case "on-close" -> CommissionTiming.ON_CLOSE;
       case "on-purchase" -> CommissionTiming.ON_PURCHASE;
-      default -> throw new IllegalArgumentException("Unknown comision type: " + type);
+      default -> throw new IllegalArgumentException("Unknown commission type: " + type);
     };
   }
 
   private static List<Market> getOptions(GMEvent x) {
-    var ret = new ArrayList<Market>(x.getGMOptions().getGMOption().size());
-    for (var i = 0; i < x.getGMOptions().getGMOption().size(); i++) {
-      ret.add(new Market(getEventKey(x) + ":" + i, x.getGMOptions().getGMOption().get(i)));
+    var raw = x.getGMOptions().getGMOption();
+    var ret = new ArrayList<Market>(raw.size());
+    for (var i = 0; i < raw.size(); i++) {
+      var opt = raw.get(i);
+      ret.add(new Market(getEventKey(x) + ":" + i, opt != null ? opt.trim() : ""));
     }
     return ret;
   }

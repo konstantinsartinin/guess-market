@@ -67,15 +67,22 @@ public final class MarketContext {
           GSON.toJson(new Wrapper(events.getAll(), users.getAll())),
           StandardCharsets.UTF_8);
     } catch (Exception e) {
-      throw new GuessMarketException("Failed to sove the file.");
+      throw new GuessMarketException("Failed to save state to " + target + ": " + e.getMessage());
     }
   }
 
   public void load(Path path) throws GuessMarketException {
+    var target = withJsonExtension(path);
+    if (!Files.isRegularFile(target)) {
+      throw new GuessMarketException("State file not found: " + target);
+    }
     try {
       var wrapper =
           GSON.fromJson(
-              Files.readString(withJsonExtension(path), StandardCharsets.UTF_8), Wrapper.class);
+              Files.readString(target, StandardCharsets.UTF_8), Wrapper.class);
+      if (wrapper == null || wrapper.events() == null) {
+        throw new GuessMarketException("State file contains invalid or empty data.");
+      }
       events.clear();
       users.clear();
 
@@ -88,14 +95,15 @@ public final class MarketContext {
       }
 
     } catch (JsonSyntaxException e) {
-      throw new GuessMarketException("The JSON file is malformed.");
+      throw new GuessMarketException("The state file is malformed JSON: " + e.getMessage());
     } catch (IOException e) {
-      throw new GuessMarketException("Unable the file.");
+      throw new GuessMarketException("Unable to read state file: " + e.getMessage());
     }
   }
 
   private static Path withJsonExtension(Path path) {
+    if (path == null) return null;
     var name = path.getFileName().toString();
-    return name.endsWith(".json") ? path : path.resolveSibling(name + ".json");
+    return name.toLowerCase().endsWith(".json") ? path : path.resolveSibling(name + ".json");
   }
 }

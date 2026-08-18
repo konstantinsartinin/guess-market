@@ -24,16 +24,20 @@ public final class LoadFileMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    var path = io.readPath("Pleae enter the full file path to the XML file: ");
+    var path = io.readPath("Please enter the full file path to the XML file: ");
     var result = catalog.loadEvents(path);
 
     if (result.isSuccess()) {
       io.println(
-          "Loaded %d event(s) from %s."
+          "Successfully loaded %d event(s) from %s."
               .formatted(result.getData().eventsLoaded(), result.getData().source()));
       return;
     }
 
-    io.println("The file was not loaded, %s ".formatted(result.getDetails()));
+    var errorMsg =
+        result.getDetails() != null && !result.getDetails().isBlank()
+            ? result.getDetails()
+            : result.getMessage();
+    io.println("The file was not loaded: %s".formatted(errorMsg));
   }
 }

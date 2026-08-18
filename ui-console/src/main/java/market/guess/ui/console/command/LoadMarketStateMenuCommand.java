@@ -25,11 +25,17 @@ public final class LoadMarketStateMenuCommand implements MenuCommand {
 
   @Override
   public void execute() {
-    var path = io.readPath("Which state file to load? ");
+    var path = io.readPath("Please enter full path to state file (without or with .json extension): ");
     var result = catalog.restoreState(path);
 
     if (result.isSuccess()) {
-      io.println("Restored %d event(s) from %s.".formatted(result.getData().eventsLoaded(), path));
+      io.println("Successfully restored %d event(s) from %s.".formatted(result.getData().eventsLoaded(), path));
+    } else {
+      var msg =
+          result.getDetails() != null && !result.getDetails().isBlank()
+              ? result.getDetails()
+              : result.getMessage();
+      io.println("Failed to restore state: %s".formatted(msg));
     }
   }
 }

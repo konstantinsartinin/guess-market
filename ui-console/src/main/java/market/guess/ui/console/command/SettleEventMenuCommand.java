@@ -32,11 +32,16 @@ public final class SettleEventMenuCommand implements MenuCommand {
     var result = catalog.getAllEvents();
 
     if (!result.isSuccess()) {
-      io.println("Failed to list events");
+      io.println("Failed to list events: %s.".formatted(result.getMessage()));
       return;
     }
 
     var events = result.getData();
+    if (events.isEmpty()) {
+      io.println("No events are currently loaded. Please load a valid XML file first.");
+      return;
+    }
+
     var active = events.stream().filter(event -> event.status() == EventStatus.ACTIVE).toList();
 
     if (active.isEmpty()) {
@@ -44,7 +49,9 @@ public final class SettleEventMenuCommand implements MenuCommand {
       return;
     }
 
-    var pick = io.readSelect("Pick an event: ", active, event -> "%s".formatted(event.name()));
+    io.newLine();
+    io.println("Active events to settle:");
+    var pick = io.readSelect("Pick an event to settle: ", active, event -> "[ID: %d] %s".formatted(event.displayId(), event.name()));
 
     var result2 = catalog.getEvent(pick.key());
     var event = result2.getData();
@@ -56,12 +63,17 @@ public final class SettleEventMenuCommand implements MenuCommand {
     io.printState(event.state());
 
     var winner =
-        io.readSelect("Which market won? ", event.state().markets(), o -> "%s".formatted(o.name()));
+        io.readSelect("Which option won? ", event.state().markets(), o -> "%s".formatted(o.name()));
 
     var settleResult = context.settleEvent("Tester", event.summary().key(), winner.key());
     if (settleResult.isSuccess()) {
+      var settledEvent = settleResult.getData();
       io.newLine();
-      io.println("Settled. Winning market: %s".formatted(settleResult.getData().settledMarket()));
+      io.println("Event closed successfully! Winning option: %s".formatted(settledEvent.settledMarket()));
+      io.printState(settledEvent.state());
+      io.printHistory(settledEvent.history());
+      io.newLine();
+      io.println("Winning option: %s".formatted(settledEvent.settledMarket()));
       return;
     }
     io.newLine();

@@ -34,11 +34,16 @@ public final class PlaceOrderMenuCommand implements MenuCommand {
     var result = catalog.getAllEvents();
 
     if (!result.isSuccess()) {
-      io.println("Failed to list events");
+      io.println("Failed to list events: %s.".formatted(result.getMessage()));
       return;
     }
 
     var events = result.getData();
+    if (events.isEmpty()) {
+      io.println("No events are currently loaded. Please load a valid XML file first.");
+      return;
+    }
+
     var active = events.stream().filter(event -> event.status() == EventStatus.ACTIVE).toList();
 
     if (active.isEmpty()) {
@@ -46,7 +51,9 @@ public final class PlaceOrderMenuCommand implements MenuCommand {
       return;
     }
 
-    var pick = io.readSelect("Pick an event: ", active, event -> "%s".formatted(event.name()));
+    io.newLine();
+    io.println("Active events:");
+    var pick = io.readSelect("Pick an active event: ", active, event -> "[ID: %d] %s".formatted(event.displayId(), event.name()));
 
     var result2 = catalog.getEvent(pick.key());
     var event = result2.getData();
@@ -59,11 +66,11 @@ public final class PlaceOrderMenuCommand implements MenuCommand {
 
     var market =
         io.readSelect(
-            "Choose a market: ",
+            "Choose an option to buy: ",
             event.state().markets(),
-            o -> "%s [value %s, %s shares helds]".formatted(o.name(), o.price(), o.volume()));
+            o -> "%s [current value: %s, %s shares purchased]".formatted(o.name(), o.price(), o.volume()));
 
-    var amount = io.readInt("How many shares? ", 1, Integer.MAX_VALUE);
+    var amount = io.readInt("How many shares would you like to buy? ", 1, Integer.MAX_VALUE);
 
     var buyResult =
         context.placeOrder(

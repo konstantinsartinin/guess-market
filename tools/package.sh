@@ -60,6 +60,8 @@ java -jar "%~dp0ui-console.jar"
 if errorlevel 1 pause
 EOF
 
+[ -f README.pdf ] && cp README.pdf "$DIST/"
+
 echo "=== Manifest as it actually landed in the jar ==="
 # Cheapest check that prevents a Level-0: if Main-Class or Class-Path didn't
 # survive, it surfaces here instead of on the grader's machine.
