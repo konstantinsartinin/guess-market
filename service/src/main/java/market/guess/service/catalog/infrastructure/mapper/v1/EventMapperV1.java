@@ -26,8 +26,7 @@ public final class EventMapperV1 implements Mapper<GMEvent, Event> {
         new LmsrTradingMechanism(source.getGMMethod().getGMLMSR().getB(), options.size()),
         EventStatus.ACTIVE,
         options,
-        "Tester"); // ponytail: only user in this console app; swap for a real market-maker
-    // concept if multi-user support lands
+        "Tester");
   }
 
   private static String getEventKey(GMEvent event) {

@@ -17,6 +17,12 @@ public final class User {
     this.account = new Ledger(name, initialBalance);
   }
 
+  /** Reconstructs a user with its full accumulated ledger, e.g. from a saved snapshot. */
+  public User(String name, Ledger account) {
+    this.name = name;
+    this.account = account;
+  }
+
   public String getName() {
     return name;
   }

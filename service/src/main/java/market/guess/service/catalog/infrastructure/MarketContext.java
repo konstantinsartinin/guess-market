@@ -7,15 +7,24 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.Instant;
 import java.util.List;
 import market.guess.exception.GuessMarketException;
+import market.guess.service.catalog.infrastructure.adapter.EventDeserializer;
 import market.guess.service.catalog.infrastructure.adapter.InstantTypeAdapter;
+import market.guess.service.catalog.infrastructure.adapter.LedgerDeserializer;
+import market.guess.service.catalog.infrastructure.adapter.LmsrTradingMechanismAdapter;
+import market.guess.service.catalog.infrastructure.adapter.MarketDeserializer;
+import market.guess.service.catalog.infrastructure.adapter.TradingMechanismAdapter;
+import market.guess.service.catalog.infrastructure.adapter.UserDeserializer;
 import market.guess.service.catalog.infrastructure.repository.EventRepository;
 import market.guess.service.catalog.infrastructure.repository.UserRepository;
 import market.guess.service.domain.Event;
+import market.guess.service.domain.Market;
 import market.guess.service.domain.User;
+import market.guess.service.ledger.Ledger;
+import market.guess.service.mechanism.LmsrTradingMechanism;
+import market.guess.service.mechanism.TradingMechanism;
 
 public final class MarketContext {
   record Wrapper(List<Event> events, List<User> users) {}
@@ -26,6 +35,12 @@ public final class MarketContext {
   private static final Gson GSON =
       new GsonBuilder()
           .registerTypeAdapter(Instant.class, new InstantTypeAdapter())
+          .registerTypeAdapter(Event.class, new EventDeserializer())
+          .registerTypeAdapter(Market.class, new MarketDeserializer())
+          .registerTypeAdapter(Ledger.class, new LedgerDeserializer())
+          .registerTypeAdapter(TradingMechanism.class, new TradingMechanismAdapter())
+          .registerTypeAdapter(LmsrTradingMechanism.class, new LmsrTradingMechanismAdapter())
+          .registerTypeAdapter(User.class, new UserDeserializer())
           .setPrettyPrinting()
           .create();
 
@@ -42,23 +57,25 @@ public final class MarketContext {
     return users;
   }
 
-  public void save() throws GuessMarketException {
-    var path = Paths.get("test-file.json");
+  public void save(Path path) throws GuessMarketException {
+    var target = withJsonExtension(path);
 
     try {
-      if (path.getParent() != null) Files.createDirectories(path.getParent());
+      if (target.getParent() != null) Files.createDirectories(target.getParent());
       Files.writeString(
-          path, GSON.toJson(new Wrapper(events.getAll(), users.getAll())), StandardCharsets.UTF_8);
-    } catch (IOException e) {
+          target,
+          GSON.toJson(new Wrapper(events.getAll(), users.getAll())),
+          StandardCharsets.UTF_8);
+    } catch (Exception e) {
       throw new GuessMarketException("Failed to sove the file.");
     }
   }
 
-  public void load() throws GuessMarketException {
+  public void load(Path path) throws GuessMarketException {
     try {
       var wrapper =
           GSON.fromJson(
-              Files.readString(Path.of("test-file.json"), StandardCharsets.UTF_8), Wrapper.class);
+              Files.readString(withJsonExtension(path), StandardCharsets.UTF_8), Wrapper.class);
       events.clear();
       users.clear();
 
@@ -75,5 +92,10 @@ public final class MarketContext {
     } catch (IOException e) {
       throw new GuessMarketException("Unable the file.");
     }
+  }
+
+  private static Path withJsonExtension(Path path) {
+    var name = path.getFileName().toString();
+    return name.endsWith(".json") ? path : path.resolveSibling(name + ".json");
   }
 }

@@ -1,10 +1,6 @@
 # Ignore compiled Java bytecode
 bin/
 stage/
-dist/
+build/
 *.class
-
-# Ignore OS-specific files
-.DS_Store
-Thumbs.db
 

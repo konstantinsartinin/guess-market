@@ -1,6 +1,7 @@
 package market.guess.service.mechanism;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import market.guess.api.MechanismType;
 import market.guess.service.domain.Event;
@@ -11,7 +12,7 @@ public sealed interface TradingMechanism permits LmsrTradingMechanism, OrderBook
 
   MechanismType getType();
 
-  List<Trade> buy(Event event, Market market, long quantity);
+  List<Trade> buy(Event event, Market market, Instant at, long quantity);
 
   BigDecimal[] prices();
 }

@@ -57,6 +57,40 @@ public final class Event {
     this.state = status;
   }
 
+  /** Reconstructs an event with its full accumulated state, e.g. from a saved snapshot. */
+  public Event(
+      String eventKey,
+      int displayId,
+      String name,
+      String description,
+      int commissionPercent,
+      CommissionTiming commissionTiming,
+      TradingMechanism mechanism,
+      List<Market> markets,
+      String marketMaker,
+      Ledger ledger,
+      int runningId,
+      List<Trade> trades,
+      EventStatus state,
+      String winningOptionKey,
+      BigDecimal settlementCommission) {
+    this.eventKey = eventKey;
+    this.displayId = displayId;
+    this.name = name;
+    this.description = description;
+    this.commissionPercent = commissionPercent;
+    this.commissionTiming = commissionTiming;
+    this.mechanism = mechanism;
+    this.markets = markets;
+    this.marketMaker = marketMaker;
+    this.ledger = ledger;
+    this.runningId = runningId;
+    this.trades.addAll(trades);
+    this.state = state;
+    this.winningOptionKey = winningOptionKey;
+    this.settlementCommission = settlementCommission;
+  }
+
   public TradingMechanism getMechanism() {
     return mechanism;
   }

@@ -48,7 +48,7 @@ public final class LocalCatalogContext implements CatalogContext {
   @Override
   public Result<Void> saveState(Path path) {
     try {
-      context.save();
+      context.save(path);
     } catch (Exception e) {
       return Result.error("Failed to save.", e.getMessage());
     }
@@ -58,7 +58,7 @@ public final class LocalCatalogContext implements CatalogContext {
   @Override
   public Result<LoadResult> restoreState(Path path) {
     try {
-      context.load();
+      context.load(path);
     } catch (Exception e) {
       return Result.error("Failed to load.", e.getMessage());
     }

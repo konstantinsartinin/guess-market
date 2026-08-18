@@ -2,6 +2,7 @@ package market.guess.service.mechanism;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import market.guess.api.MechanismType;
@@ -18,15 +19,15 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
 
   private static final class RestingOrder {
     private final BigDecimal price;
-    private int quantity;
+    private long quantity;
 
-    private RestingOrder(BigDecimal price, int quantity) {
+    private RestingOrder(BigDecimal price, long quantity) {
       this.price = price;
       this.quantity = quantity;
     }
   }
 
-  private final boolean allowMint; // ponytail: mint deferred — cross-option matching, its own pass
+  private final boolean allowMint;
   private final int initial;
   private final int d;
   private final List<List<RestingOrder>>
@@ -56,17 +57,17 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public List<Trade> buy(Event event, Market market, long quantity) {
+  public List<Trade> buy(Event event, Market market, Instant at, long quantity) {
     var optionIndex = event.getMarkets().indexOf(market);
-    return List.of(match(optionIndex, Side.BUY, (int) quantity, null, false));
+    return List.of(match(optionIndex, Side.BUY, at, quantity, null, false));
   }
 
   /** Priced limit order — not on the shared interface, no engine call site yet. */
-  public Trade placeOrder(int optionIndex, Side side, int quantity, BigDecimal price) {
+  public Trade placeOrder(int optionIndex, Side side, Instant at, long quantity, BigDecimal price) {
     if (price.signum() < 0 || price.compareTo(BigDecimal.valueOf(d)) > 0) {
       throw new IllegalArgumentException("Price must be between 0 and " + d);
     }
-    return match(optionIndex, side, quantity, price, true);
+    return match(optionIndex, side, at, quantity, price, true);
   }
 
   @Override
@@ -97,7 +98,12 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
   }
 
   private Trade match(
-      int optionIndex, Side side, int quantity, BigDecimal limitPrice, boolean restRemainder) {
+      int optionIndex,
+      Side side,
+      Instant at,
+      long quantity,
+      BigDecimal limitPrice,
+      boolean restRemainder) {
     var opposing = side == Side.BUY ? asks.get(optionIndex) : bids.get(optionIndex);
 
     var filled = 0;
@@ -127,7 +133,7 @@ public final class OrderBookTradingMechanism implements TradingMechanism {
     }
 
     return new Trade(
-        filled, null, null, null, null, filled, BigDecimalOptions.toMoney(proceeds), proceeds);
+        filled, at, null, null, null, filled, BigDecimalOptions.toMoney(proceeds), proceeds);
   }
 
   private static boolean crosses(Side side, BigDecimal restingPrice, BigDecimal limitPrice) {

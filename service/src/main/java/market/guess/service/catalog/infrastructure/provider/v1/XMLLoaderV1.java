@@ -20,13 +20,18 @@ public final class XMLLoaderV1 implements Loader {
   private final EventRepository eventRepository;
   private final UserRepository userRepository;
   private final EventMapperV1 mapper;
+  private final XMLValidatorV1 validator;
 
   public XMLLoaderV1(
-      EventRepository eventRepository, UserRepository userRepository, EventMapperV1 mapper) {
+      EventRepository eventRepository,
+      UserRepository userRepository,
+      EventMapperV1 mapper,
+      XMLValidatorV1 validator) {
     super();
     this.eventRepository = eventRepository;
     this.userRepository = userRepository;
     this.mapper = mapper;
+    this.validator = validator;
     try {
       context = JAXBContext.newInstance(GuessMarket.class);
     } catch (JAXBException e) {
@@ -36,14 +41,25 @@ public final class XMLLoaderV1 implements Loader {
 
   @Override
   public Result<LoadResult> load(Path path) {
+    if (!Files.isRegularFile(path)) {
+      return Result.error("FILE_NOT_FOUND", "No such file.");
+    }
+
     if (path.getFileName() == null
         || !path.getFileName().toString().toLowerCase().endsWith(".xml")) {
       return Result.error("NOT_XML", "The file must be an XML.");
     }
 
     try (var stream = Files.newInputStream(path)) {
-      var doc = (GuessMarket) context.createUnmarshaller().unmarshal(stream);
-      for (var event : doc.getGMEvents().getGMEvent()) {
+      var seed = (GuessMarket) context.createUnmarshaller().unmarshal(stream);
+
+      var validation = validator.validate(seed);
+
+      if (!validation.isSuccess()) {
+        return Result.error(validation.getMessage(), validation.getDetails());
+      }
+
+      for (var event : seed.getGMEvents().getGMEvent()) {
         eventRepository.add(mapper.toDomain(event));
       }
 

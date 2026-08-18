@@ -2,6 +2,7 @@ package market.guess.service.mechanism;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import market.guess.api.MechanismType;
@@ -14,17 +15,23 @@ public final class LmsrTradingMechanism implements TradingMechanism {
   private final int liquidity;
   private final int[] q;
 
-  private final Clock clock;
-
   public LmsrTradingMechanism(int liquidity, int optionCount) {
-    this(liquidity, optionCount, Clock.systemUTC());
+    this.q = new int[optionCount];
+    this.liquidity = liquidity;
   }
 
-  public LmsrTradingMechanism(int liquidity, int optionCount, Clock clock) {
+  public LmsrTradingMechanism(int liquidity, int[] q, Clock clock) {
     super();
     this.liquidity = liquidity;
-    this.q = new int[optionCount];
-    this.clock = clock;
+    this.q = q;
+  }
+
+  public int getLiquidity() {
+    return liquidity;
+  }
+
+  public int[] getQuantities() {
+    return q;
   }
 
   @Override
@@ -33,7 +40,7 @@ public final class LmsrTradingMechanism implements TradingMechanism {
   }
 
   @Override
-  public List<Trade> buy(Event event, Market market, long quantity) {
+  public List<Trade> buy(Event event, Market market, Instant at, long quantity) {
     var optionIndex = event.getMarkets().indexOf(market);
     var before = cost(q);
 
@@ -46,7 +53,7 @@ public final class LmsrTradingMechanism implements TradingMechanism {
     return List.of(
         new Trade(
             0,
-            clock.instant(),
+            at,
             null,
             market.getKey(),
             market.getName(),

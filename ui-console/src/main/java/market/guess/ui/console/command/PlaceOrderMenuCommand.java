@@ -6,12 +6,13 @@ import market.guess.api.GuessMarketContext;
 import market.guess.model.event.EventStatus;
 import market.guess.ui.console.io.InputProcessor;
 
-public final class BuyMenuCommand implements MenuCommand {
+public final class PlaceOrderMenuCommand implements MenuCommand {
   private final GuessMarketContext context;
   private final CatalogContext catalog;
   private final InputProcessor io;
 
-  public BuyMenuCommand(GuessMarketContext context, CatalogContext catalog, InputProcessor io) {
+  public PlaceOrderMenuCommand(
+      GuessMarketContext context, CatalogContext catalog, InputProcessor io) {
     super();
     this.context = context;
     this.catalog = catalog;
@@ -25,7 +26,7 @@ public final class BuyMenuCommand implements MenuCommand {
 
   @Override
   public String getName() {
-    return "Buy share(s) in an event";
+    return "Create a but order on an event";
   }
 
   @Override

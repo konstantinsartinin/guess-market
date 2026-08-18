@@ -35,6 +35,6 @@ public final class LoadFileMenuCommand implements MenuCommand {
       return;
     }
 
-    io.println("The file was not loaded, %s ".formatted(result.getMessage()));
+    io.println("The file was not loaded, %s ".formatted(result.getDetails()));
   }
 }
