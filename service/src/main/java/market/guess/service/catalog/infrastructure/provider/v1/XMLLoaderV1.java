@@ -63,7 +63,7 @@ public final class XMLLoaderV1 implements Loader {
         eventRepository.add(mapper.toDomain(event));
       }
 
-      userRepository.add(new User("Tester", 9_999_999));
+      userRepository.add(new User("Tester", 500));
 
       return Result.ok(new LoadResult(path.toString(), eventRepository.getAll().size()));
     } catch (Exception e) {

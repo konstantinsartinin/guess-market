@@ -63,6 +63,11 @@ public final class LmsrTradingMechanism implements TradingMechanism {
   }
 
   @Override
+  public BigDecimal maxLoss() {
+    return BigDecimalOptions.toMoney(cost(new int[q.length]));
+  }
+
+  @Override
   public BigDecimal[] prices() {
     var max = Arrays.stream(q).mapToDouble(qi -> (double) qi / liquidity).max().orElse(0);
 

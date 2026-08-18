@@ -43,6 +43,11 @@ public final class LocalFulfillmentContext implements FulfillmentContext {
           LedgerType.PURCHASE,
           trade.totalPaid(),
           "Purchase: " + order.market().getName());
+      ledger.credit(
+          event.getLedger(),
+          LedgerType.PURCHASE,
+          trade.totalPaid(),
+          "Purchase: " + order.market().getName());
       order.market().addVolume(trade.quantity());
       recorded.add(trade);
     }

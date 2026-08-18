@@ -8,4 +8,4 @@ public record EventDetailDTO(
     EventSummaryDTO summary,
     MarketStateDTO state,
     List<TradeRowDTO> history,
-    String winningOption) {}
+    String settledMarket) {}

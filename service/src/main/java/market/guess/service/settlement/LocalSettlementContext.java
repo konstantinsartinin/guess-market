@@ -40,6 +40,8 @@ public final class LocalSettlementContext implements SettlementContext {
       var net = gross.subtract(commission);
 
       ledger.credit(entry.getKey(), LedgerType.PAYOUT, net, "Payout: " + winningOption.getName());
+      ledger.debit(
+          event.getLedger(), LedgerType.PAYOUT, net, "Payout: " + winningOption.getName());
       event.addSettlementCommission(commission);
       totalPayout = totalPayout.add(net);
     }

@@ -86,7 +86,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
               event.toEventSummary(),
               event.toMarketState(),
               event.getHistory(),
-              event.getWinningOptionKey()));
+              event.getWinningOptionName()));
     }
 
     return Result.error("Couldn't settle event.");

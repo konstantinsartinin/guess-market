@@ -42,7 +42,11 @@ public final class LocalCatalogContext implements CatalogContext {
     var event = optional.get();
 
     return Result.ok(
-        new EventDetailDTO(event.toEventSummary(), event.toMarketState(), event.getHistory(), ""));
+        new EventDetailDTO(
+            event.toEventSummary(),
+            event.toMarketState(),
+            event.getHistory(),
+            event.getWinningOptionName()));
   }
 
   @Override

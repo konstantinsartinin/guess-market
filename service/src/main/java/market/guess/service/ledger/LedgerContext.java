@@ -27,19 +27,23 @@ public final class LedgerContext {
     return true;
   }
 
+  public boolean credit(Ledger ledger, LedgerType type, BigDecimal amount, String note) {
+    record(ledger, type, amount, note);
+    return true;
+  }
+
+  public boolean debit(Ledger ledger, LedgerType type, BigDecimal amount, String note) {
+    record(ledger, type, amount.negate(), note);
+    return true;
+  }
+
   private void record(String name, LedgerType type, BigDecimal amount, String note) {
-    users
-        .get(name)
-        .ifPresent(
-            u ->
-                u.getLedger()
-                    .record(
-                        new LedgerEntry(
-                            runningId++,
-                            clock.instant(),
-                            type,
-                            amount,
-                            u.getLedger().getBalance().add(amount),
-                            note)));
+    users.get(name).ifPresent(u -> record(u.getLedger(), type, amount, note));
+  }
+
+  private void record(Ledger ledger, LedgerType type, BigDecimal amount, String note) {
+    ledger.record(
+        new LedgerEntry(
+            runningId++, clock.instant(), type, amount, ledger.getBalance().add(amount), note));
   }
 }

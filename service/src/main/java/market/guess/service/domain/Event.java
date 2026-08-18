@@ -10,9 +10,11 @@ import market.guess.api.MarketStateDTO;
 import market.guess.api.TradeRowDTO;
 import market.guess.model.event.EventStatus;
 import market.guess.model.event.EventSummaryDTO;
+import market.guess.model.ledger.LedgerType;
 import market.guess.service.helpers.BigDecimalOptions;
 import market.guess.service.helpers.InstantOptions;
 import market.guess.service.ledger.Ledger;
+import market.guess.service.ledger.LedgerEntry;
 import market.guess.service.mechanism.TradingMechanism;
 
 public final class Event {
@@ -54,6 +56,12 @@ public final class Event {
     this.markets = markets;
     this.marketMaker = marketMaker;
     this.ledger = new Ledger(eventKey, BigDecimalOptions.ZERO_MONEY);
+    var seed = mechanism.maxLoss();
+    if (seed.signum() > 0) {
+      ledger.record(
+          new LedgerEntry(
+              0, Instant.now(), LedgerType.SUBSIDY, seed, seed, "Market maker subsidy (max loss)"));
+    }
     this.state = status;
   }
 
@@ -149,6 +157,10 @@ public final class Event {
 
   public String getWinningOptionKey() {
     return winningOptionKey;
+  }
+
+  public String getWinningOptionName() {
+    return winningOptionKey == null ? "" : getOption(winningOptionKey).getName();
   }
 
   public void setWinningOptionKey(String winningOptionKey) {

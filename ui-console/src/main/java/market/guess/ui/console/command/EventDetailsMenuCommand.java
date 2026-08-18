@@ -34,14 +34,14 @@ public final class EventDetailsMenuCommand implements MenuCommand {
     }
 
     var events = result.getData();
-    var active = events.stream().filter(event -> event.status() == EventStatus.ACTIVE).toList();
+    var viewable = events.stream().filter(event -> event.status() != EventStatus.DRAFT).toList();
 
-    if (active.isEmpty()) {
-      io.println("There are currently no active events to trade on.");
+    if (viewable.isEmpty()) {
+      io.println("There are currently no events to show.");
       return;
     }
 
-    var pick = io.readSelect("Pick an event: ", active, event -> "%s".formatted(event.name()));
+    var pick = io.readSelect("Pick an event: ", viewable, event -> "%s".formatted(event.name()));
 
     var result2 = catalog.getEvent(pick.key());
     var event = result2.getData();
@@ -52,5 +52,9 @@ public final class EventDetailsMenuCommand implements MenuCommand {
 
     io.printState(event.state());
     io.printHistory(event.history());
+
+    if (!event.settledMarket().isBlank()) {
+      io.println("Winning market: %s".formatted(event.settledMarket()));
+    }
   }
 }
