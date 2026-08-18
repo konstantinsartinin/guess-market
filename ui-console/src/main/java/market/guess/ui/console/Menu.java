@@ -26,6 +26,7 @@ public final class Menu implements Startable {
       for (var command : commands) {
         io.println("    [%d]->> %s".formatted(command.getIndex(), command.getName()));
       }
+      io.newLine();
       var selection = io.readInt("Choose a command: ", 1, max);
       var commandOptional = commands.stream().filter(c -> c.getIndex() == selection).findFirst();
 

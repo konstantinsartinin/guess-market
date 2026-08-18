@@ -73,7 +73,7 @@ public final class InputProcessor {
 
   public int readInt(String prompt, int min, int max) {
     while (true) {
-      var raw = nextLine();
+      var raw = readLine(prompt);
       if (raw.isBlank()) {
         println("Please enter a number between %d and %d.".formatted(min, max));
         continue;

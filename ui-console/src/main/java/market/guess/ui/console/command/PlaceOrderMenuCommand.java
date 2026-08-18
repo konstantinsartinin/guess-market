@@ -26,7 +26,7 @@ public final class PlaceOrderMenuCommand implements MenuCommand {
 
   @Override
   public String getName() {
-    return "Create a but order on an event";
+    return "Place a buy order on an event";
   }
 
   @Override

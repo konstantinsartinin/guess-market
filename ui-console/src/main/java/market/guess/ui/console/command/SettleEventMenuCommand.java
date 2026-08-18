@@ -56,12 +56,12 @@ public final class SettleEventMenuCommand implements MenuCommand {
     io.printState(event.state());
 
     var winner =
-        io.readSelect("Which option won? ", event.state().markets(), o -> "%s".formatted(o.name()));
+        io.readSelect("Which market won? ", event.state().markets(), o -> "%s".formatted(o.name()));
 
     var settleResult = context.settleEvent("Tester", event.summary().key(), winner.key());
     if (settleResult.isSuccess()) {
       io.newLine();
-      io.println("Settled. Winning option: %s".formatted(settleResult.getData().winningOption()));
+      io.println("Settled. Winning market: %s".formatted(settleResult.getData().winningOption()));
       return;
     }
     io.newLine();
