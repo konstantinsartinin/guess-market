@@ -1,5 +1,7 @@
 package market.guess.ui.console.io;
 
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 import java.util.function.Function;
@@ -95,7 +97,7 @@ public final class InputProcessor {
     }
   }
 
-  public String readPath(String prompt) {
+  public Path readPath(String prompt) {
     while (true) {
       var raw = readLine(prompt);
 
@@ -104,8 +106,21 @@ public final class InputProcessor {
         continue;
       }
 
-      return raw;
+      try {
+        return Path.of(unquote(raw));
+      } catch (InvalidPathException e) {
+        println("'%s' is not a valid file path.".formatted(raw));
+      }
     }
+  }
+
+  private static String unquote(String raw) {
+    if (raw.length() >= 2
+        && ((raw.charAt(0) == '"' && raw.charAt(raw.length() - 1) == '"')
+            || (raw.charAt(0) == '\'' && raw.charAt(raw.length() - 1) == '\''))) {
+      return raw.substring(1, raw.length() - 1);
+    }
+    return raw;
   }
 
   public boolean readYesNo(String prompt) {

@@ -1,6 +1,5 @@
 package market.guess.ui.console.command;
 
-import java.nio.file.Path;
 import market.guess.api.CatalogContext;
 import market.guess.ui.console.io.InputProcessor;
 
@@ -29,7 +28,7 @@ public final class SaveMarketStateMenuCommand implements MenuCommand {
     var path = io.readPath("Save to: ");
 
     try {
-      catalog.saveState(Path.of(path));
+      catalog.saveState(path);
       io.println("Saved current state to %s.".formatted(path));
     } catch (Exception e) {
       io.println("Failed to save: %s".formatted(e.getMessage()));

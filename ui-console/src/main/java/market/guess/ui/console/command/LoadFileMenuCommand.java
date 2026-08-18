@@ -1,6 +1,5 @@
 package market.guess.ui.console.command;
 
-import java.nio.file.Path;
 import market.guess.api.CatalogContext;
 import market.guess.ui.console.io.InputProcessor;
 
@@ -26,7 +25,7 @@ public final class LoadFileMenuCommand implements MenuCommand {
   @Override
   public void execute() {
     var path = io.readPath("Pleae enter the full file path to the XML file: ");
-    var result = catalog.loadEvents(Path.of(path));
+    var result = catalog.loadEvents(path);
 
     if (result.isSuccess()) {
       io.println(
