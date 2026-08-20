@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
-import market.guess.api.CommissionTiming;
+import market.guess.model.event.CommissionTiming;
 import market.guess.model.event.EventStatus;
 import market.guess.service.catalog.LocalCatalogContext;
 import market.guess.service.catalog.infrastructure.MarketContext;
@@ -18,9 +18,7 @@ import market.guess.service.catalog.infrastructure.repository.InMemoryEventRepos
 import market.guess.service.catalog.infrastructure.repository.InMemoryUserRepository;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.Market;
-import market.guess.service.domain.User;
 import market.guess.service.fulfillment.LocalFulfillmentContext;
-import market.guess.service.helpers.BigDecimalOptions;
 import market.guess.service.ledger.LedgerContext;
 import market.guess.service.matching.LocalMatchingEngine;
 import market.guess.service.mechanism.LmsrTradingMechanism;

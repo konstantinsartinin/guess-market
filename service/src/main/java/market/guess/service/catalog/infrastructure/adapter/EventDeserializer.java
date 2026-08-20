@@ -7,7 +7,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
 import java.util.List;
-import market.guess.api.CommissionTiming;
+import market.guess.model.event.CommissionTiming;
 import market.guess.model.event.EventStatus;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.Market;
@@ -45,7 +45,9 @@ public final class EventDeserializer implements JsonDeserializer<Event> {
         obj.get("runningId").getAsInt(),
         trades,
         context.deserialize(obj.get("state"), EventStatus.class),
-        winningOptionKey == null || winningOptionKey.isJsonNull() ? null : winningOptionKey.getAsString(),
+        winningOptionKey == null || winningOptionKey.isJsonNull()
+            ? null
+            : winningOptionKey.getAsString(),
         obj.get("settlementCommission").getAsBigDecimal());
   }
 }

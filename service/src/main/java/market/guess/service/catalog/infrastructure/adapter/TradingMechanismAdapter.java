@@ -7,14 +7,14 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
-import market.guess.api.MechanismType;
+import market.guess.model.event.MechanismType;
 import market.guess.service.mechanism.LmsrTradingMechanism;
 import market.guess.service.mechanism.OrderBookTradingMechanism;
 import market.guess.service.mechanism.TradingMechanism;
 
 /**
- * TradingMechanism is a sealed interface, so Gson can't tell which implementation to build from
- * the JSON alone; this tags the JSON with a type discriminator and dispatches on it.
+ * TradingMechanism is a sealed interface, so Gson can't tell which implementation to build from the
+ * JSON alone; this tags the JSON with a type discriminator and dispatches on it.
  */
 public final class TradingMechanismAdapter
     implements JsonSerializer<TradingMechanism>, JsonDeserializer<TradingMechanism> {

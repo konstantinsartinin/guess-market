@@ -3,7 +3,7 @@ package market.guess.service.fulfillment;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import market.guess.api.CommissionTiming;
+import market.guess.model.event.CommissionTiming;
 import market.guess.model.ledger.LedgerType;
 import market.guess.service.domain.Order;
 import market.guess.service.domain.Trade;

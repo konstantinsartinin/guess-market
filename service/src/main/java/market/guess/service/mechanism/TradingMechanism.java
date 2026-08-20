@@ -3,7 +3,7 @@ package market.guess.service.mechanism;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import market.guess.api.MechanismType;
+import market.guess.model.event.MechanismType;
 import market.guess.service.domain.Event;
 import market.guess.service.domain.Market;
 import market.guess.service.domain.Trade;

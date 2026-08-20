@@ -1,7 +1,7 @@
 package market.guess.ui.console.command;
 
 import market.guess.api.CatalogContext;
-import market.guess.api.CommissionTiming;
+import market.guess.model.event.CommissionTiming;
 import market.guess.ui.console.io.InputProcessor;
 
 public final class ListEventsMenuCommand implements MenuCommand {
@@ -41,7 +41,8 @@ public final class ListEventsMenuCommand implements MenuCommand {
 
     for (var event : events) {
       io.newLine();
-      io.println("    [%d] %s (ID: %d)".formatted(event.displayId(), event.name(), event.displayId()));
+      io.println(
+          "    [%d] %s (ID: %d)".formatted(event.displayId(), event.name(), event.displayId()));
       io.println("        Description: %s".formatted(event.description()));
       io.println(
           "        Commission:  %d%% (%s)"

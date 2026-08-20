@@ -2,7 +2,7 @@ package market.guess.service.settlement;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
-import market.guess.api.CommissionTiming;
+import market.guess.model.event.CommissionTiming;
 import market.guess.model.event.EventStatus;
 import market.guess.model.ledger.LedgerType;
 import market.guess.service.domain.Event;
@@ -20,6 +20,7 @@ public final class LocalSettlementContext implements SettlementContext {
   public BigDecimal settle(Event event, String winningOptionKey) {
     event.setWinningOptionKey(winningOptionKey);
 
+    // TODO: abstract the commission charge away
     var chargeCommission = event.getCommissionTiming() == CommissionTiming.ON_CLOSE;
     var rate = BigDecimal.valueOf(event.getCommissionPercent()).divide(BigDecimal.valueOf(100));
     var winningOption = event.getOption(winningOptionKey);
@@ -40,8 +41,7 @@ public final class LocalSettlementContext implements SettlementContext {
       var net = gross.subtract(commission);
 
       ledger.credit(entry.getKey(), LedgerType.PAYOUT, net, "Payout: " + winningOption.getName());
-      ledger.debit(
-          event.getLedger(), LedgerType.PAYOUT, net, "Payout: " + winningOption.getName());
+      ledger.debit(event.getLedger(), LedgerType.PAYOUT, net, "Payout: " + winningOption.getName());
       event.addSettlementCommission(commission);
       totalPayout = totalPayout.add(net);
     }

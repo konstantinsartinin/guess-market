@@ -1,6 +1,7 @@
 package market.guess.api;
 
 import java.util.List;
+import market.guess.model.event.MechanismType;
 
 public record MarketStateDTO(
     String eventKey,

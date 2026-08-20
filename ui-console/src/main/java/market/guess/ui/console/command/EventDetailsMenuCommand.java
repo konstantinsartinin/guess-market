@@ -1,6 +1,7 @@
 package market.guess.ui.console.command;
 
 import market.guess.api.CatalogContext;
+import market.guess.model.event.CommissionTiming;
 import market.guess.model.event.EventStatus;
 import market.guess.ui.console.io.InputProcessor;
 
@@ -65,7 +66,7 @@ public final class EventDetailsMenuCommand implements MenuCommand {
         "Commission:   %d%% (%s)"
             .formatted(
                 event.summary().commissionPercent(),
-                event.summary().commissionTiming() == market.guess.api.CommissionTiming.ON_CLOSE
+                event.summary().commissionTiming() == CommissionTiming.ON_CLOSE
                     ? "on-close"
                     : "on-purchase"));
     io.println("Status:       %s".formatted(event.summary().status()));
