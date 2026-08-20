@@ -29,7 +29,7 @@ if [ ! -x "$JAR" ]; then
 fi
 
 is_shippable_jar() {
-  case "$1" in *-sources.jar | *-javadoc.jar) return 1 ;; *) return 0 ;; esac
+  case "$1" in *-sources.jar | *-javadoc.jar | lib/jacoco/*) return 1 ;; *) return 0 ;; esac
 }
 LIBCP=""
 for j in lib/*/*.jar; do
