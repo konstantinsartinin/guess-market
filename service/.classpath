@@ -19,6 +19,8 @@
 	<classpathentry kind="lib" path="../lib/jaxb/jakarta.xml.bind-api.jar"/>
 	<classpathentry kind="lib" path="../lib/jaxb/jaxb-jxc.jar"/>
 	<classpathentry kind="lib" path="../lib/gson/gson-2.11.0.jar" sourcepath="../lib/gson/gson-2.11.0-sources.jar"/>
+	<classpathentry kind="lib" path="../lib/mapstruct/mapstruct-1.7.0.Beta2.jar"/>
+	<classpathentry kind="lib" path="../lib/mapstruct/mapstruct-processor-1.7.0.Beta2.jar"/>
 	<classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
 	<classpathentry kind="lib" path="../lib/mockito/mockito-core-5.23.0.jar"/>
 	<classpathentry kind="lib" path="../lib/mockito/byte-buddy-1.17.7.jar"/>
