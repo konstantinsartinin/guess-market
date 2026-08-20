@@ -15,9 +15,10 @@ for m in $MODULES; do
   cp="${cp:+$cp$SEP}$LIBCP"
 
   find "$m/src/main/java" -name '*.java' >"$TMP/src.txt"
-  mkdir -p "build/classes/$m"
+  mkdir -p "build/classes/$m" "build/generated-sources/$m"
   printf '  %-11s sees: %s\n' "$m" "${deps:-<nothing>}"
-  javac --release "$JAVA_RELEASE" -d "build/classes/$m" -cp "$cp" "@$TMP/src.txt"
+  javac --release "$JAVA_RELEASE" -d "build/classes/$m" -cp "$cp" \
+    -processorpath "$LIBCP" -s "build/generated-sources/$m" "@$TMP/src.txt"
 done
 
 echo "=== Build OK ==="
