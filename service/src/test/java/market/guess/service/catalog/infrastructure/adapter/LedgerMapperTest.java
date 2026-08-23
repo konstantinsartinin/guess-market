@@ -1,4 +1,4 @@
-package market.guess.service.catalog.infrastructure.mapper.v2;
+package market.guess.service.catalog.infrastructure.adapter;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -8,7 +8,7 @@ import static org.junit.Assert.assertTrue;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import market.guess.api.AccountDTO;
+import market.guess.model.ledger.LedgerDTO;
 import market.guess.model.ledger.LedgerEntryDTO;
 import market.guess.model.ledger.LedgerType;
 import market.guess.service.ledger.Ledger;
@@ -29,7 +29,7 @@ public class LedgerMapperTest {
   public void mapsOwnerAndBalanceAsStrings() {
     Ledger ledger = new Ledger("alice", new BigDecimal("100"));
 
-    AccountDTO dto = mapper.ledgerToLedgerDTO(ledger);
+    LedgerDTO dto = mapper.ledgerToLedgerDTO(ledger);
 
     assertEquals("alice", dto.owner());
     assertEquals("100.00", dto.balance());
@@ -39,7 +39,7 @@ public class LedgerMapperTest {
   public void emptyEntriesMapToEmptyList() {
     Ledger ledger = new Ledger("alice", new BigDecimal("0"));
 
-    AccountDTO dto = mapper.ledgerToLedgerDTO(ledger);
+    LedgerDTO dto = mapper.ledgerToLedgerDTO(ledger);
 
     assertTrue(dto.entries().isEmpty());
   }
@@ -49,12 +49,20 @@ public class LedgerMapperTest {
     Ledger ledger = new Ledger("bob", new BigDecimal("0"));
     ledger.record(
         new LedgerEntry(
-            1, Instant.parse("2026-01-01T00:00:00Z"), LedgerType.DEPOSIT,
-            new BigDecimal("50.00"), new BigDecimal("50.00"), "first"));
+            1,
+            Instant.parse("2026-01-01T00:00:00Z"),
+            LedgerType.DEPOSIT,
+            new BigDecimal("50.00"),
+            new BigDecimal("50.00"),
+            "first"));
     ledger.record(
         new LedgerEntry(
-            2, Instant.parse("2026-01-02T00:00:00Z"), LedgerType.PURCHASE,
-            new BigDecimal("-20.00"), new BigDecimal("30.00"), "second"));
+            2,
+            Instant.parse("2026-01-02T00:00:00Z"),
+            LedgerType.PURCHASE,
+            new BigDecimal("-20.00"),
+            new BigDecimal("30.00"),
+            "second"));
 
     List<LedgerEntryDTO> entries = mapper.ledgerToLedgerDTO(ledger).entries();
 
@@ -84,16 +92,18 @@ public class LedgerMapperTest {
 
   /**
    * LedgerEntry.id/time and Ledger's account-blocked state have no matching AccountDTO/
-   * LedgerEntryDTO source property, so MapStruct leaves them at their Java defaults. This
-   * pins that known gap; once the mapper is taught to fill seq/at/blocked, update these
-   * assertions instead of deleting them.
+   * LedgerEntryDTO source property, so MapStruct leaves them at their Java defaults. This pins that
+   * known gap; once the mapper is taught to fill seq/at/blocked, update these assertions instead of
+   * deleting them.
    */
   @Test
   public void unmappedTargetPropertiesFallBackToDefaults() {
     Ledger ledger = new Ledger("dave", new BigDecimal("0"));
-    ledger.record(new LedgerEntry(7, Instant.now(), LedgerType.COMMISSION, BigDecimal.ONE, BigDecimal.ONE, "n"));
+    ledger.record(
+        new LedgerEntry(
+            7, Instant.now(), LedgerType.COMMISSION, BigDecimal.ONE, BigDecimal.ONE, "n"));
 
-    AccountDTO dto = mapper.ledgerToLedgerDTO(ledger);
+    LedgerDTO dto = mapper.ledgerToLedgerDTO(ledger);
 
     assertFalse(dto.blocked());
     LedgerEntryDTO entry = dto.entries().get(0);

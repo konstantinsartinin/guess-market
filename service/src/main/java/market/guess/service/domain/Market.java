@@ -1,7 +1,7 @@
 package market.guess.service.domain;
 
 import java.math.BigDecimal;
-import market.guess.api.MarketDTO;
+import market.guess.model.market.MarketDTO;
 
 public final class Market {
   private final String key;

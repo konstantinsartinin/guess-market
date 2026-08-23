@@ -1,8 +1,8 @@
 package market.guess.model.event;
 
 import java.util.List;
-import market.guess.api.MarketStateDTO;
-import market.guess.api.TradeRowDTO;
+import market.guess.model.market.MarketStateDTO;
+import market.guess.model.market.TradeRowDTO;
 
 public record EventDetailDTO(
     EventSummaryDTO summary,

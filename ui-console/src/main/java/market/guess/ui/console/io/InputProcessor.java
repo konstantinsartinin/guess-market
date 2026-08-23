@@ -5,9 +5,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 import java.util.function.Function;
-import market.guess.api.MarketStateDTO;
-import market.guess.api.PurchaseReceiptDTO;
-import market.guess.api.TradeRowDTO;
+import market.guess.model.market.MarketStateDTO;
+import market.guess.model.market.PurchaseReceiptDTO;
+import market.guess.model.market.TradeRowDTO;
 
 public final class InputProcessor {
   private static final int OPTION_WIDTH = 18;
@@ -192,4 +192,3 @@ public final class InputProcessor {
             padRight(at, AT_WIDTH));
   }
 }
-

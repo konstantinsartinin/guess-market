@@ -2,6 +2,7 @@ package market.guess.api;
 
 import java.math.BigDecimal;
 import market.guess.model.event.EventDetailDTO;
+import market.guess.model.market.PurchaseReceiptDTO;
 
 public interface GuessMarketContext {
   Result<PurchaseReceiptDTO> placeOrder(
