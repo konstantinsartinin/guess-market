@@ -1,7 +1,6 @@
-package market.guess.api;
+package market.guess.model.ledger;
 
 import java.util.List;
-import market.guess.model.ledger.LedgerEntryDTO;
 
-public record AccountDTO(
+public record LedgerDTO(
     String owner, String balance, boolean blocked, List<LedgerEntryDTO> entries) {}
