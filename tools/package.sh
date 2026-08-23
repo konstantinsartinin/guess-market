@@ -19,6 +19,10 @@ for d in $RUNTIME_LIB_DIRS; do
     cp "$j" "$DIST/lib/$d/"
     n=$((n + 1))
   done
+  for dll in lib/"$d"/*.dll; do
+    [ -f "$dll" ] || continue # e.g. openjfx's native Prism/Glass libraries
+    cp "$dll" "$DIST/lib/$d/"
+  done
   echo "  lib/$d/ ($n jars)"
 done
 
@@ -61,7 +65,7 @@ for e in $EXECUTABLES; do
   cat >"$DIST/run-${e#ui-}.bat" <<EOF
 @echo off
 cd /d "%~dp0"
-java -jar "%~dp0$e.jar"
+java -Djava.library.path="%~dp0lib\openjfx" -jar "%~dp0$e.jar"
 if errorlevel 1 pause
 EOF
 done
