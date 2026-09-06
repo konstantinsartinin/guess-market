@@ -7,5 +7,5 @@ import market.guess.service.domain.Trade;
 public interface MatchingEngine {
   List<Trade> match(Order order);
 
-  boolean cancelOrder();
+  boolean cancelOrder(Order order);
 }

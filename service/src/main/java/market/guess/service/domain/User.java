@@ -30,4 +30,8 @@ public final class User {
   public Ledger getLedger() {
     return account;
   }
+
+  public boolean isBlocked() {
+    return account.getBalance().signum() < 0;
+  }
 }

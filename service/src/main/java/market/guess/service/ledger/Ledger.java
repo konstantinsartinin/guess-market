@@ -9,6 +9,7 @@ import market.guess.service.helpers.BigDecimalOptions;
 public final class Ledger {
   private final String owner;
   private BigDecimal balance;
+  private boolean blocked;
   private final List<LedgerEntry> entries = new ArrayList<>();
 
   public Ledger(String owner, BigDecimal initialBalance) {
@@ -23,6 +24,10 @@ public final class Ledger {
 
   public BigDecimal getBalance() {
     return balance;
+  }
+
+  public boolean isBlocked() {
+    return blocked;
   }
 
   public List<LedgerEntry> getEntries() {

@@ -18,6 +18,10 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
 
   @Override
   public Event toDomain(GMEvent source) {
+    return toDomain(source, "");
+  }
+
+  public Event toDomain(GMEvent source, String marketMaker) {
     var options = getOptions(source);
 
     return new Event(
@@ -30,7 +34,7 @@ public final class EventMapperV2 implements Mapper<GMEvent, Event> {
         getMechanism(source, options.size()),
         EventStatus.DRAFT,
         options,
-        "");
+        marketMaker != null ? marketMaker : "");
   }
 
   private static String getEventKey(GMEvent event) {

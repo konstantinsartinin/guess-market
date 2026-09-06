@@ -16,12 +16,19 @@ public final class LocalMatchingEngine implements MatchingEngine {
   @Override
   public List<Trade> match(Order order) {
     var mechanism = order.event().getMechanism();
-    return mechanism.buy(order.event(), order.market(), clock.instant(), order.quantity());
+    return mechanism.placeOrder(
+        order.event(),
+        order.market(),
+        order.userName(),
+        order.side(),
+        clock.instant(),
+        order.quantity(),
+        order.price());
   }
 
   @Override
-  public boolean cancelOrder() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'cancelOrder'");
+  public boolean cancelOrder(Order order) {
+    var mechanism = order.event().getMechanism();
+    return mechanism.cancel();
   }
 }
