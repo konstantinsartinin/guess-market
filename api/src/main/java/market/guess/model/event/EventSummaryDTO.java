@@ -12,4 +12,5 @@ public record EventSummaryDTO(
     MechanismType mechanism,
     EventStatus status,
     List<String> optionNames,
-    String accountBalance) {}
+    String accountBalance,
+    String marketMaker) {}
