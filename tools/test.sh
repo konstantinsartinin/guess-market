@@ -49,7 +49,7 @@ mkdir -p build/coverage
 [ -n "$AGENT_ARG" ] && AGENT_ARG="$AGENT_ARG "
 AGENT_ARG="$AGENT_ARG-javaagent:$JACOCO_AGENT=destfile=build/coverage/jacoco.exec"
 
-java $AGENT_ARG -jar "$JUNIT_JAR" execute \
+java -Djava.library.path=lib/openjfx $AGENT_ARG -jar "$JUNIT_JAR" execute \
   --class-path "$TEST_CP" --scan-class-path --details=summary
 
 echo "=== Generating coverage report ==="

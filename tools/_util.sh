@@ -10,7 +10,7 @@ MODULES="api service ui-console ui-desktop"
 DEPS_api=""
 DEPS_service="api"
 DEPS_ui_console="api service"
-DEPS_ui_desktop=""
+DEPS_ui_desktop="api service"
 
 RUNTIME_LIB_DIRS="pico jaxb gson openjfx"
 
