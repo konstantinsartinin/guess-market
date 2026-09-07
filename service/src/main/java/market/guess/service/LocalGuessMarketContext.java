@@ -9,6 +9,7 @@ import market.guess.model.market.PurchaseReceiptDTO;
 import market.guess.model.market.TradeRowDTO;
 import market.guess.service.catalog.infrastructure.MarketContext;
 import market.guess.service.domain.Order;
+import market.guess.service.domain.Trade;
 import market.guess.service.fulfillment.FulfillmentContext;
 import market.guess.service.helpers.BigDecimalOptions;
 import market.guess.service.helpers.InstantOptions;
@@ -39,17 +40,26 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
   @Override
   public Result<PurchaseReceiptDTO> placeOrder(
-      String userName, String eventKey, String optionKey, BigDecimal price, long quantity) {
+      String userName,
+      String eventKey,
+      String optionKey,
+      String side,
+      BigDecimal price,
+      long quantity) {
     var optional = context.getEvents().get(eventKey);
-
     var userOptional = context.getUsers().get(userName);
-    if (optional.isEmpty() || userOptional.isEmpty())
+    if (optional.isEmpty() || userOptional.isEmpty()) {
       return Result.error("Unable to find user/event.");
+    }
 
     var event = optional.get();
     var user = userOptional.get();
     var option = event.getOption(optionKey);
-    var order = new Order(Instant.now(), event, option, price, quantity);
+    if (option == null) {
+      return Result.error("Unknown option: " + optionKey);
+    }
+    String normalizedSide = ("SELL".equalsIgnoreCase(side)) ? "SELL" : "BUY";
+    var order = new Order(Instant.now(), event, option, normalizedSide, price, quantity, userName);
 
     var riskResult = risk.check(user, order);
     if (!riskResult.isSuccess()) return Result.error(riskResult.getMessage());
@@ -59,33 +69,49 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
 
     var totalSharesCost =
         trades.stream()
-            .map(t -> t.sharesCost())
+            .map(Trade::sharesCost)
             .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
     var totalCommission =
         trades.stream()
-            .map(t -> t.commission())
+            .map(Trade::commission)
             .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
     var totalPaid =
         trades.stream()
-            .map(t -> t.totalPaid())
+            .map(Trade::totalPaid)
             .reduce(BigDecimalOptions.ZERO_MONEY, BigDecimal::add);
 
     return Result.ok(
         new PurchaseReceiptDTO(
             trades.stream()
                 .map(
-                    t ->
-                        new TradeRowDTO(
-                            InstantOptions.humanize(t.at()),
-                            t.buyerUserName(),
-                            t.marketName(),
-                            String.valueOf(t.quantity()),
-                            t.sharesCost().toPlainString()))
+                    t -> {
+                      String traderUser = t.buyerUserName();
+                      if ((traderUser == null
+                              || traderUser.isBlank()
+                              || (event.getMarketMaker() != null
+                                  && event.getMarketMaker().equalsIgnoreCase(traderUser)))
+                          && t.sellerUserName() != null
+                          && !t.sellerUserName().isBlank()) {
+                        traderUser = t.sellerUserName();
+                      }
+                      return new TradeRowDTO(
+                          InstantOptions.humanize(t.at()),
+                          traderUser,
+                          t.marketName(),
+                          String.valueOf(t.quantity()),
+                          t.sharesCost().toPlainString());
+                    })
                 .toList(),
             totalSharesCost.toPlainString(),
             totalCommission.toPlainString(),
             totalPaid.toPlainString(),
             event.toMarketState()));
+  }
+
+  @Override
+  public Result<PurchaseReceiptDTO> placeOrder(
+      String userName, String eventKey, String optionKey, BigDecimal price, long quantity) {
+    return placeOrder(userName, eventKey, optionKey, "BUY", price, quantity);
   }
 
   @Override
@@ -99,12 +125,7 @@ public final class LocalGuessMarketContext implements GuessMarketContext {
     if (event.canSettle(userName)) {
       settlement.settle(event, winningOptionKey);
 
-      return Result.ok(
-          new EventDetailDTO(
-              event.toEventSummary(),
-              event.toMarketState(),
-              event.getHistory(),
-              event.getWinningOptionName()));
+      return Result.ok(event.toEventDetail());
     }
 
     return Result.error("Couldn't settle event.");

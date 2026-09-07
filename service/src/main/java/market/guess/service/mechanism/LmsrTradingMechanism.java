@@ -63,6 +63,44 @@ public final class LmsrTradingMechanism implements TradingMechanism {
   }
 
   @Override
+  public List<Trade> placeOrder(
+      Event event,
+      Market market,
+      String user,
+      String side,
+      Instant at,
+      long quantity,
+      BigDecimal price) {
+    if ("SELL".equalsIgnoreCase(side)) {
+      return sell(event, market, user, at, quantity);
+    }
+    return buy(event, market, at, quantity);
+  }
+
+  public List<Trade> sell(Event event, Market market, String user, Instant at, long quantity) {
+    var optionIndex = event.getMarkets().indexOf(market);
+    var before = cost(q);
+
+    var after = q.clone();
+    after[optionIndex] -= quantity;
+    var delta = before - cost(after);
+
+    q[optionIndex] -= quantity;
+
+    return List.of(
+        new Trade(
+            0,
+            at,
+            event.getMarketMaker(),
+            market.getKey(),
+            market.getName(),
+            quantity,
+            BigDecimalOptions.toMoney(delta),
+            BigDecimal.ZERO,
+            user));
+  }
+
+  @Override
   public BigDecimal maxLoss() {
     return BigDecimalOptions.toMoney(cost(new int[q.length]));
   }
@@ -93,5 +131,10 @@ public final class LmsrTradingMechanism implements TradingMechanism {
       sumExp += Math.exp((double) qi / liquidity - max);
     }
     return liquidity * (max + Math.log(sumExp));
+  }
+
+  @Override
+  public boolean cancel() {
+    return false;
   }
 }

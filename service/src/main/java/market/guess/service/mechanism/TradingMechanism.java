@@ -15,10 +15,22 @@ public sealed interface TradingMechanism permits LmsrTradingMechanism, OrderBook
 
   List<Trade> buy(Event event, Market market, Instant at, long quantity);
 
+  default List<Trade> placeOrder(
+      Event event,
+      Market market,
+      String user,
+      String side,
+      Instant at,
+      long quantity,
+      BigDecimal price) {
+    return buy(event, market, at, quantity);
+  }
+
   BigDecimal[] prices();
 
-  /** The subsidy needed to cover the market maker's worst-case loss, if any. */
   default BigDecimal maxLoss() {
     return BigDecimalOptions.ZERO_MONEY;
   }
+
+  boolean cancel();
 }
