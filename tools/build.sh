@@ -19,6 +19,10 @@ for m in $MODULES; do
   printf '  %-11s sees: %s\n' "$m" "${deps:-<nothing>}"
   javac --release "$JAVA_RELEASE" -d "build/classes/$m" -cp "$cp" \
     -processorpath "$LIBCP" -s "build/generated-sources/$m" "@$TMP/src.txt"
+
+  if [ -d "$m/src/main/resources" ]; then
+    cp -r "$m/src/main/resources/." "build/classes/$m/"
+  fi
 done
 
 echo "=== Build OK ==="

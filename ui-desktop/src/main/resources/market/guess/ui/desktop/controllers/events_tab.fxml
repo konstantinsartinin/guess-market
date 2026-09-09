@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox spacing="12.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="market.guess.ui.desktop.controllers.EventsTabController">
+   <padding>
+      <Insets bottom="12.0" left="16.0" right="16.0" top="12.0" />
+   </padding>
+   <children>
+      <!-- Left Card: Filters + List -->
+      <VBox maxWidth="498.0" minWidth="498.0" prefWidth="498.0" spacing="10.0" styleClass="gm-card">
+         <padding>
+            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+         </padding>
+         <children>
+            <!-- Method Filter -->
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+               <children>
+                  <Label minWidth="74.0" prefWidth="74.0" styleClass="gm-text-base, gm-font-medium, gm-text-ink2" text="Method" />
+                  <Button fx:id="methodFilterAllBtn" onAction="#handleMethodAll" styleClass="gm-toggle" text="All" />
+                  <Button fx:id="methodFilterLmsrBtn" onAction="#handleMethodLmsr" styleClass="gm-toggle" text="LMSR" />
+                  <Button fx:id="methodFilterObBtn" onAction="#handleMethodOb" styleClass="gm-toggle" text="Order Book" />
+               </children>
+            </HBox>
+            <!-- Status Filter -->
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+               <children>
+                  <Label minWidth="74.0" prefWidth="74.0" styleClass="gm-text-base, gm-font-medium, gm-text-ink2" text="Status" />
+                  <Button fx:id="statusFilterAllBtn" onAction="#handleStatusAll" styleClass="gm-toggle" text="All" />
+                  <Button fx:id="statusFilterNotStartedBtn" onAction="#handleStatusNotStarted" styleClass="gm-toggle" text="Not started" />
+                  <Button fx:id="statusFilterActiveBtn" onAction="#handleStatusActive" styleClass="gm-toggle" text="Active" />
+                  <Button fx:id="statusFilterClosedBtn" onAction="#handleStatusClosed" styleClass="gm-toggle" text="Closed" />
+               </children>
+            </HBox>
+            <!-- Fee Filter -->
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+               <children>
+                  <Label minWidth="74.0" prefWidth="74.0" styleClass="gm-text-base, gm-font-medium, gm-text-ink2" text="Fee" />
+                  <Button fx:id="feeFilterAllBtn" onAction="#handleFeeAll" styleClass="gm-toggle" text="All" />
+                  <Button fx:id="feeFilterPurchaseBtn" onAction="#handleFeePurchase" styleClass="gm-toggle" text="On purchase" />
+                  <Button fx:id="feeFilterCloseBtn" onAction="#handleFeeClose" styleClass="gm-toggle" text="On close" />
+               </children>
+            </HBox>
+            <!-- Virtualized Event List -->
+            <ListView fx:id="eventListContainer" styleClass="gm-scroll-transparent, gm-list-view" VBox.vgrow="ALWAYS" />
+            <!-- Footer -->
+            <HBox alignment="CENTER_LEFT">
+               <children>
+                  <Label fx:id="eventCountLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="0 of 0 events shown" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button onAction="#handleNewEvent" styleClass="gm-btn, gm-btn-secondary" text="+ New Event" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+      <!-- Right Card: Event Details -->
+      <VBox fx:id="eventDetailCard" styleClass="gm-card" HBox.hgrow="ALWAYS">
+         <children>
+            <!-- Detail Header -->
+            <VBox fx:id="detailHeaderBox" spacing="9.0" styleClass="gm-divider-bottom">
+               <padding>
+                  <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+               </padding>
+               <children>
+                  <HBox alignment="TOP_LEFT" spacing="12.0">
+                     <children>
+                        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label fx:id="eventNameLabel" styleClass="gm-text-xl, gm-font-bold, gm-text-ink" />
+                              <Label fx:id="eventDescLabel" styleClass="gm-text-base, gm-font-regular, gm-text-ink2" wrapText="true" />
+                           </children>
+                        </VBox>
+                        <HBox spacing="7.0">
+                           <children>
+                              <Button fx:id="openEventBtn" onAction="#handleOpenEvent" styleClass="gm-btn, gm-btn-primary" text="Open Event" />
+                              <Button fx:id="closeEventBtn" onAction="#handleCloseEvent" styleClass="gm-btn, gm-btn-secondary" text="Close &amp; Resolve…" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </HBox>
+                  <HBox fx:id="metaFieldsBox" alignment="CENTER_LEFT" spacing="16.0">
+                     <children>
+                        <HBox fx:id="livePill" alignment="CENTER_LEFT" spacing="7.0" styleClass="gm-pill, gm-live-pill">
+                           <children>
+                              <StackPane fx:id="liveBarsBox" />
+                              <Label fx:id="liveLabel" styleClass="gm-live-label" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Method" />
+                              <Label fx:id="metaMethodLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Status" />
+                              <Label fx:id="metaStatusLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Market Maker" />
+                              <Label fx:id="metaMmLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Fee" />
+                              <Label fx:id="metaFeeLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                           </children>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Contract" />
+                              <Label fx:id="metaContractLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <!-- Detail Scrollable Body -->
+            <ScrollPane fitToWidth="true" styleClass="gm-scroll-transparent" VBox.vgrow="ALWAYS">
+               <content>
+                  <VBox spacing="14.0">
+                     <padding>
+                        <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                     </padding>
+                     <children>
+                        <!-- LMSR Section -->
+                        <VBox fx:id="lmsrSection" spacing="14.0">
+                           <children>
+                              <!-- YES / NO Option Cards -->
+                              <HBox spacing="10.0">
+                                 <children>
+                                    <VBox spacing="9.0" styleClass="gm-card-soft-yes" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="12.0" left="13.0" right="13.0" top="12.0" />
+                                       </padding>
+                                       <children>
+                                          <HBox alignment="BASELINE_LEFT">
+                                             <children>
+                                                <Label styleClass="gm-text-lg, gm-font-bold, gm-text-yes" text="YES" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="lmsrYesPriceLabel" styleClass="gm-text-2xl, gm-font-semibold, gm-font-mono, gm-text-yes" />
+                                             </children>
+                                          </HBox>
+                                          <ProgressBar fx:id="lmsrYesProgressBar" maxHeight="6.0" maxWidth="1.7976931348623157E308" minHeight="6.0" prefHeight="6.0" styleClass="gm-progress, gm-progress-yes" />
+                                          <Label fx:id="lmsrYesSharesLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="9.0" styleClass="gm-card-soft-no" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="12.0" left="13.0" right="13.0" top="12.0" />
+                                       </padding>
+                                       <children>
+                                          <HBox alignment="BASELINE_LEFT">
+                                             <children>
+                                                <Label styleClass="gm-text-lg, gm-font-bold, gm-text-no" text="NO" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="lmsrNoPriceLabel" styleClass="gm-text-2xl, gm-font-semibold, gm-font-mono, gm-text-no" />
+                                             </children>
+                                          </HBox>
+                                          <ProgressBar fx:id="lmsrNoProgressBar" maxHeight="6.0" maxWidth="1.7976931348623157E308" minHeight="6.0" prefHeight="6.0" styleClass="gm-progress, gm-progress-no" />
+                                          <Label fx:id="lmsrNoSharesLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <!-- LMSR Chart Block -->
+                              <VBox spacing="8.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label styleClass="gm-text-base, gm-font-semibold, gm-text-ink" text="Share price over time" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Label fx:id="lmsrChartSubLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" />
+                                       </children>
+                                    </HBox>
+                                    <VBox styleClass="gm-card-panel2">
+                                       <padding>
+                                          <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                       </padding>
+                                       <children>
+                                          <LineChart fx:id="lmsrChart" animated="false" createSymbols="false" horizontalGridLinesVisible="true" legendVisible="false" prefHeight="170.0" styleClass="gm-chart, gm-chart-dual" verticalGridLinesVisible="false">
+                                             <xAxis>
+                                                <NumberAxis autoRanging="false" forceZeroInRange="false" minorTickVisible="false" styleClass="gm-chart-axis" tickLabelsVisible="true" tickMarkVisible="true" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis autoRanging="false" lowerBound="0.0" minorTickVisible="false" styleClass="gm-chart-axis" tickUnit="0.25" upperBound="1.0" />
+                                             </yAxis>
+                                          </LineChart>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                        <!-- Order Book Section -->
+                        <VBox fx:id="orderBookSection" spacing="14.0">
+                           <children>
+                              <HBox spacing="12.0">
+                                 <children>
+                                    <!-- YES Order Book -->
+                                    <VBox styleClass="gm-card-panel2" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <HBox alignment="CENTER_LEFT" styleClass="gm-card-soft-yes">
+                                             <padding>
+                                                <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+                                             </padding>
+                                             <children>
+                                                <Label styleClass="gm-text-base, gm-font-bold, gm-text-yes" text="YES Order Book" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="yesBookCountLabel" styleClass="gm-text-xs, gm-font-regular, gm-text-ink2" />
+                                             </children>
+                                          </HBox>
+                                          <FlowPane hgap="12.0" vgap="4.0" styleClass="gm-divider-bottom">
+                                             <padding>
+                                                <Insets bottom="8.0" left="12.0" right="12.0" top="8.0" />
+                                             </padding>
+                                             <children>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Last" />
+                                                      <Label fx:id="yesLastLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Best bid" />
+                                                      <Label fx:id="yesBestBidLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Best ask" />
+                                                      <Label fx:id="yesBestAskLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Mid" />
+                                                      <Label fx:id="yesMidLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Spread" />
+                                                      <Label fx:id="yesSpreadLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </FlowPane>
+                                          <HBox spacing="8.0" styleClass="gm-bg-panel3">
+                                             <padding>
+                                                <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
+                                             </padding>
+                                             <children>
+                                                <Label alignment="CENTER_RIGHT" minWidth="54.0" prefWidth="54.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Price" />
+                                                <Label alignment="CENTER_RIGHT" minWidth="50.0" prefWidth="50.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Side" />
+                                                <Label alignment="CENTER_RIGHT" minWidth="50.0" prefWidth="50.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Qty" />
+                                                <Label maxWidth="1.7976931348623157E308" minWidth="0.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="User" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+                                             </children>
+                                          </HBox>
+                                          <VBox fx:id="yesBookLadderList" />
+                                       </children>
+                                    </VBox>
+                                    <!-- NO Order Book -->
+                                    <VBox styleClass="gm-card-panel2" HBox.hgrow="ALWAYS">
+                                       <children>
+                                          <HBox alignment="CENTER_LEFT" styleClass="gm-card-soft-no">
+                                             <padding>
+                                                <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+                                             </padding>
+                                             <children>
+                                                <Label styleClass="gm-text-base, gm-font-bold, gm-text-no" text="NO Order Book" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="noBookCountLabel" styleClass="gm-text-xs, gm-font-regular, gm-text-ink2" />
+                                             </children>
+                                          </HBox>
+                                          <FlowPane hgap="12.0" vgap="4.0" styleClass="gm-divider-bottom">
+                                             <padding>
+                                                <Insets bottom="8.0" left="12.0" right="12.0" top="8.0" />
+                                             </padding>
+                                             <children>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Last" />
+                                                      <Label fx:id="noLastLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Best bid" />
+                                                      <Label fx:id="noBestBidLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Best ask" />
+                                                      <Label fx:id="noBestAskLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Mid" />
+                                                      <Label fx:id="noMidLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox spacing="4.0">
+                                                   <children>
+                                                      <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="Spread" />
+                                                      <Label fx:id="noSpreadLabel" styleClass="gm-text-sm, gm-font-semibold, gm-text-ink" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </FlowPane>
+                                          <HBox spacing="8.0" styleClass="gm-bg-panel3">
+                                             <padding>
+                                                <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
+                                             </padding>
+                                             <children>
+                                                <Label alignment="CENTER_RIGHT" minWidth="54.0" prefWidth="54.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Price" />
+                                                <Label alignment="CENTER_RIGHT" minWidth="50.0" prefWidth="50.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Side" />
+                                                <Label alignment="CENTER_RIGHT" minWidth="50.0" prefWidth="50.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Qty" />
+                                                <Label maxWidth="1.7976931348623157E308" minWidth="0.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="User" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+                                             </children>
+                                          </HBox>
+                                          <VBox fx:id="noBookLadderList" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                              <VBox spacing="8.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label styleClass="gm-text-base, gm-font-semibold, gm-text-ink" text="Last trade price over time" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Label fx:id="obChartSubLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" />
+                                       </children>
+                                    </HBox>
+                                    <VBox styleClass="gm-card-panel2">
+                                       <padding>
+                                          <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                       </padding>
+                                       <children>
+                                          <LineChart fx:id="obChart" animated="false" createSymbols="false" horizontalGridLinesVisible="true" legendVisible="false" prefHeight="160.0" styleClass="gm-chart, gm-chart-single" verticalGridLinesVisible="false">
+                                             <xAxis>
+                                                <NumberAxis autoRanging="false" forceZeroInRange="false" minorTickVisible="false" styleClass="gm-chart-axis" tickLabelsVisible="true" tickMarkVisible="true" />
+                                             </xAxis>
+                                             <yAxis>
+                                                <NumberAxis autoRanging="false" lowerBound="0.0" minorTickVisible="false" styleClass="gm-chart-axis" tickUnit="0.25" upperBound="1.0" />
+                                             </yAxis>
+                                          </LineChart>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                        <!-- Trade History Block -->
+                        <VBox spacing="7.0">
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                 <children>
+                                    <Label styleClass="gm-text-base, gm-font-semibold, gm-text-ink" text="Trade history" />
+                                    <Label styleClass="gm-text-base, gm-font-regular, gm-text-ink2" text="newest first" />
+                                 </children>
+                              </HBox>
+                              <VBox styleClass="gm-card-panel">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="gm-bg-panel3">
+                                       <padding>
+                                          <Insets bottom="8.0" left="11.0" right="11.0" top="8.0" />
+                                       </padding>
+                                       <children>
+                                          <Label minWidth="66.0" prefWidth="66.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="#" />
+                                          <Label maxWidth="1.7976931348623157E308" minWidth="0.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="User" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+                                          <Label minWidth="76.0" prefWidth="76.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Option" />
+                                          <Label minWidth="92.0" prefWidth="92.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Shares" />
+                                          <Label minWidth="88.0" prefWidth="88.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Paid" />
+                                       </children>
+                                    </HBox>
+                                    <VBox fx:id="tradeHistoryRowsContainer" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                        <!-- Participants Section -->
+                        <VBox spacing="7.0">
+                           <children>
+                              <VBox styleClass="gm-card-panel">
+                                 <children>
+                                    <Label styleClass="gm-text-base, gm-font-semibold, gm-text-ink" text="Participants">
+                                       <padding>
+                                          <Insets bottom="4.0" />
+                                       </padding>
+                                    </Label>
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="gm-bg-panel3">
+                                       <padding>
+                                          <Insets bottom="8.0" left="11.0" right="11.0" top="8.0" />
+                                       </padding>
+                                       <children>
+                                          <Label maxWidth="1.7976931348623157E308" minWidth="0.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="User" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="84.0" prefWidth="84.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="YES" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="84.0" prefWidth="84.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="NO" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="96.0" prefWidth="96.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Value" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="96.0" prefWidth="96.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Fees paid" />
+                                       </children>
+                                    </HBox>
+                                    <VBox fx:id="participantsRowsContainer" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                        <!-- Resolved Banner Section -->
+                        <HBox fx:id="resolvedBanner" alignment="CENTER_LEFT" spacing="12.0" styleClass="gm-banner-resolved">
+                           <padding>
+                              <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                           </padding>
+                           <children>
+                              <Label styleClass="gm-pill, gm-pill-resolved" text="RESOLVED" />
+                              <Label fx:id="resolvedBannerText" maxWidth="1.7976931348623157E308" styleClass="gm-text-md, gm-font-medium, gm-text-ink" wrapText="true" HBox.hgrow="ALWAYS" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </content>
+            </ScrollPane>
+         </children>
+      </VBox>
+   </children>
+</HBox>
