@@ -11,6 +11,7 @@ import java.util.List;
 import market.guess.model.ledger.LedgerDTO;
 import market.guess.model.ledger.LedgerEntryDTO;
 import market.guess.model.ledger.LedgerType;
+import market.guess.service.helpers.InstantOptions;
 import market.guess.service.ledger.Ledger;
 import market.guess.service.ledger.LedgerEntry;
 import org.junit.Test;
@@ -90,24 +91,26 @@ public class LedgerMapperTest {
     assertNull(entry.balanceAfter());
   }
 
-  /**
-   * LedgerEntry.id/time and Ledger's account-blocked state have no matching AccountDTO/
-   * LedgerEntryDTO source property, so MapStruct leaves them at their Java defaults. This pins that
-   * known gap; once the mapper is taught to fill seq/at/blocked, update these assertions instead of
-   * deleting them.
-   */
   @Test
-  public void unmappedTargetPropertiesFallBackToDefaults() {
+  public void mapsSeqAndAtFromEntryIdAndTime() {
+    Instant time = Instant.parse("2026-01-03T10:15:30Z");
     Ledger ledger = new Ledger("dave", new BigDecimal("0"));
     ledger.record(
-        new LedgerEntry(
-            7, Instant.now(), LedgerType.COMMISSION, BigDecimal.ONE, BigDecimal.ONE, "n"));
+        new LedgerEntry(7, time, LedgerType.COMMISSION, BigDecimal.ONE, BigDecimal.ONE, "n"));
 
     LedgerDTO dto = mapper.ledgerToLedgerDTO(ledger);
 
     assertFalse(dto.blocked());
     LedgerEntryDTO entry = dto.entries().get(0);
-    assertEquals(0L, entry.seq());
-    assertNull(entry.at());
+    assertEquals(7L, entry.seq());
+    assertEquals(InstantOptions.humanize(time), entry.at());
+  }
+
+  @Test
+  public void nullEntryTimeMapsToNullAt() {
+    Ledger ledger = new Ledger("erin", new BigDecimal("0"));
+    ledger.record(new LedgerEntry(1, null, LedgerType.REFUND, BigDecimal.ONE, BigDecimal.ONE, "n"));
+
+    assertNull(mapper.ledgerToLedgerDTO(ledger).entries().get(0).at());
   }
 }
