@@ -32,6 +32,7 @@ public final class ServerEngine {
   private final CatalogContext catalog;
   private final AccountContext accounts;
   private final GuessMarketContext market;
+  private final Sessions sessions;
 
   public ServerEngine(Clock clock) {
     var marketInfra = new MarketContext(events, users);
@@ -40,6 +41,7 @@ public final class ServerEngine {
     this.uploads = new XMLLoaderV3(events, new EventMapperV3(), new XMLValidatorV3());
     this.catalog = new LocalCatalogContext(uploads, marketInfra, events);
     this.accounts = new LocalAccountContext(users, ledger);
+    this.sessions = new Sessions(users);
     this.market =
         new LocalGuessMarketContext(
             marketInfra,
@@ -79,5 +81,9 @@ public final class ServerEngine {
 
   public GuessMarketContext market() {
     return market;
+  }
+
+  public Sessions sessions() {
+    return sessions;
   }
 }
