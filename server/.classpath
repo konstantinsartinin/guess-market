@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" output="bin/classes" path="src/main/java"/>
+	<classpathentry kind="src" output="bin/test-classes" path="src/test/java">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="src" path="/guess-market-api"/>
+	<classpathentry kind="src" path="/guess-market-service"/>
+	<classpathentry kind="lib" path="../lib/tomcat/servlet-api.jar"/>
+	<classpathentry kind="lib" path="../lib/gson/gson-2.11.0.jar" sourcepath="../lib/gson/gson-2.11.0-sources.jar"/>
+	<classpathentry kind="lib" path="../lib/jaxb/angus-activation.jar"/>
+	<classpathentry kind="lib" path="../lib/jaxb/jakarta.activation-api.jar"/>
+	<classpathentry kind="lib" path="../lib/jaxb/jaxb-core.jar"/>
+	<classpathentry kind="lib" path="../lib/jaxb/jaxb-impl.jar"/>
+	<classpathentry kind="lib" path="../lib/jaxb/jakarta.xml.bind-api.jar"/>
+	<classpathentry kind="lib" path="../lib/tomcat/annotations-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/catalina.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/el-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/jasper.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/jasper-el.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/jaspic-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/jsp-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-coyote.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-juli.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-util.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-util-scan.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/tomcat-websocket.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/tomcat/websocket-api.jar">
+		<attributes>
+			<attribute name="test" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

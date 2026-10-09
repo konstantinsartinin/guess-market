@@ -5,10 +5,11 @@ case "$(uname -s)" in
   *) SEP=":" ;;
 esac
 
-MODULES="api service ui-console ui-desktop"
+MODULES="api service server ui-console ui-desktop"
 
 DEPS_api=""
 DEPS_service="api"
+DEPS_server="api service"
 DEPS_ui_console="api service"
 DEPS_ui_desktop="api service"
 
