@@ -1,6 +1,8 @@
 package market.guess.service.catalog;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -41,7 +43,22 @@ public final class LocalCatalogContext implements CatalogContext {
 
   @Override
   public Result<LoadResult> loadEvents(Path path) {
-    return provider.load(path);
+    if (path == null) {
+      return Result.error("INVALID_PATH", "File path cannot be null.");
+    }
+    if (!Files.isRegularFile(path)) {
+      return Result.error("FILE_NOT_FOUND", "No such file: " + path);
+    }
+    if (path.getFileName() == null
+        || !path.getFileName().toString().toLowerCase().endsWith(".xml")) {
+      return Result.error("NOT_XML", "The file must have a .xml extension.");
+    }
+
+    try (var stream = Files.newInputStream(path)) {
+      return provider.load(stream, path.toString(), null);
+    } catch (IOException e) {
+      return Result.error("UNREADABLE", "The file could not be read: " + e.getMessage());
+    }
   }
 
   @Override

@@ -1,13 +1,10 @@
 package market.guess.server;
 
 import jakarta.servlet.ServletContext;
-import java.nio.file.Path;
 import java.time.Clock;
 import market.guess.api.AccountContext;
 import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
-import market.guess.api.LoadResult;
-import market.guess.api.Result;
 import market.guess.service.LocalGuessMarketContext;
 import market.guess.service.catalog.LocalCatalogContext;
 import market.guess.service.catalog.infrastructure.MarketContext;
@@ -31,7 +28,7 @@ public final class ServerEngine {
 
   private final EventRepository events = new InMemoryEventRepository();
   private final UserRepository users = new InMemoryUserRepository();
-  private final XMLLoaderV3 uploads;
+  private final Loader uploads;
   private final CatalogContext catalog;
   private final AccountContext accounts;
   private final GuessMarketContext market;
@@ -41,7 +38,7 @@ public final class ServerEngine {
     var ledger = new LedgerContext(users, clock);
 
     this.uploads = new XMLLoaderV3(events, new EventMapperV3(), new XMLValidatorV3());
-    this.catalog = new LocalCatalogContext(NO_DISK, marketInfra, events);
+    this.catalog = new LocalCatalogContext(uploads, marketInfra, events);
     this.accounts = new LocalAccountContext(users, ledger);
     this.market =
         new LocalGuessMarketContext(
@@ -68,7 +65,7 @@ public final class ServerEngine {
     return users;
   }
 
-  public XMLLoaderV3 uploads() {
+  public Loader uploads() {
     return uploads;
   }
 
@@ -83,17 +80,4 @@ public final class ServerEngine {
   public GuessMarketContext market() {
     return market;
   }
-
-  private static final Loader NO_DISK =
-      new Loader() {
-        @Override
-        public Result<LoadResult> load(Path path) {
-          return Result.error("UNSUPPORTED", "The server only accepts uploaded files.");
-        }
-
-        @Override
-        public Result<LoadResult> seed(CatalogContext context) {
-          return Result.error("UNSUPPORTED", "The server only accepts uploaded files.");
-        }
-      };
 }

@@ -2,11 +2,9 @@ package market.guess.service.catalog.infrastructure.provider.v1;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
+import java.io.InputStream;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import market.guess.api.CatalogContext;
 import market.guess.api.LoadResult;
 import market.guess.api.Result;
 import market.guess.service.catalog.infrastructure.mapper.v1.EventMapperV1;
@@ -43,21 +41,8 @@ public final class XMLLoaderV1 implements Loader {
   }
 
   @Override
-  public Result<LoadResult> load(Path path) {
-    if (path == null) {
-      return Result.error("INVALID_PATH", "File path cannot be null.");
-    }
-
-    if (!Files.isRegularFile(path)) {
-      return Result.error("FILE_NOT_FOUND", "No such file: " + path);
-    }
-
-    if (path.getFileName() == null
-        || !path.getFileName().toString().toLowerCase().endsWith(".xml")) {
-      return Result.error("NOT_XML", "The file must have a .xml extension.");
-    }
-
-    try (var stream = Files.newInputStream(path)) {
+  public Result<LoadResult> load(InputStream stream, String source, String owner) {
+    try {
       var seed = (GuessMarket) context.createUnmarshaller().unmarshal(stream);
 
       var validation = validator.validate(seed);
@@ -80,7 +65,7 @@ public final class XMLLoaderV1 implements Loader {
 
       userRepository.add(new User("Tester", new BigDecimal("500.00")));
 
-      return Result.ok(new LoadResult(path.toString(), eventRepository.getAll().size()));
+      return Result.ok(new LoadResult(source, eventRepository.getAll().size()));
     } catch (JAXBException e) {
       var cause =
           e.getLinkedException() != null ? e.getLinkedException().getMessage() : e.getMessage();
@@ -90,10 +75,5 @@ public final class XMLLoaderV1 implements Loader {
     } catch (Exception e) {
       return Result.error("UNREADABLE", "The file could not be read: " + e.getMessage());
     }
-  }
-
-  @Override
-  public Result<LoadResult> seed(CatalogContext context) {
-    throw new UnsupportedOperationException("Unimplemented method 'seed'");
   }
 }

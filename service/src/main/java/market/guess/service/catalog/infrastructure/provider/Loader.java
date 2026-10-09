@@ -1,12 +1,9 @@
 package market.guess.service.catalog.infrastructure.provider;
 
-import java.nio.file.Path;
-import market.guess.api.CatalogContext;
+import java.io.InputStream;
 import market.guess.api.LoadResult;
 import market.guess.api.Result;
 
 public interface Loader {
-  Result<LoadResult> seed(CatalogContext context);
-
-  Result<LoadResult> load(Path path);
+  Result<LoadResult> load(InputStream in, String source, String owner);
 }

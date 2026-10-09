@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import market.guess.service.catalog.LocalCatalogContext;
+import market.guess.service.catalog.infrastructure.MarketContext;
 import market.guess.service.catalog.infrastructure.mapper.v2.EventMapperV2;
 import market.guess.service.catalog.infrastructure.provider.v2.XMLLoaderV2;
 import market.guess.service.catalog.infrastructure.provider.v2.XMLValidatorV2;
@@ -19,19 +21,20 @@ import org.junit.jupiter.api.io.TempDir;
 class Ex2LoaderTest {
   private InMemoryEventRepository eventRepo;
   private InMemoryUserRepository userRepo;
-  private XMLLoaderV2 loader;
+  private LocalCatalogContext catalog;
 
   @BeforeEach
   void setUp() {
     eventRepo = new InMemoryEventRepository();
     userRepo = new InMemoryUserRepository();
-    loader = new XMLLoaderV2(eventRepo, userRepo, new EventMapperV2(), new XMLValidatorV2());
+    var loader = new XMLLoaderV2(eventRepo, userRepo, new EventMapperV2(), new XMLValidatorV2());
+    catalog = new LocalCatalogContext(loader, new MarketContext(eventRepo, userRepo), eventRepo);
   }
 
   @Test
   void testLoadSmallXml() {
     var path = Path.of("test-data/ex-2/small.xml");
-    var res = loader.load(path);
+    var res = catalog.loadEvents(path);
     assertTrue(res.isSuccess(), "Loading small.xml should succeed");
     assertEquals(2, res.getData().eventsLoaded());
     assertEquals(2, eventRepo.getAll().size());
@@ -53,7 +56,7 @@ class Ex2LoaderTest {
   @Test
   void testLoadMultipleXml() {
     var path = Path.of("test-data/ex-2/multiple.xml");
-    var res = loader.load(path);
+    var res = catalog.loadEvents(path);
     assertTrue(res.isSuccess(), "Loading multiple.xml should succeed");
     assertEquals(4, res.getData().eventsLoaded());
     assertEquals(4, eventRepo.getAll().size());
@@ -63,7 +66,7 @@ class Ex2LoaderTest {
   @Test
   void testError2XmlFailsOnZeroInitialCash() {
     var path = Path.of("test-data/ex-2/error-2.xml");
-    var res = loader.load(path);
+    var res = catalog.loadEvents(path);
     assertFalse(res.isSuccess(), "error-2.xml must fail validation");
     assertTrue(
         res.getMessage().contains("initial cash") || res.getDetails().contains("initial cash"),
@@ -73,7 +76,7 @@ class Ex2LoaderTest {
   @Test
   void testError3XmlFailsOnUnknownEventId() {
     var path = Path.of("test-data/ex-2/error-3.xml");
-    var res = loader.load(path);
+    var res = catalog.loadEvents(path);
     assertFalse(res.isSuccess(), "error-3.xml must fail validation");
     assertTrue(
         res.getMessage().contains("12") || res.getDetails().contains("12"),
@@ -83,14 +86,14 @@ class Ex2LoaderTest {
   @Test
   void testEventWithTwoMarketMakersFails(@TempDir Path dir) throws Exception {
     // Avrum now also claims event 1, which Tikva already makes; event 2 is left without one.
-    var res = loader.load(smallXmlWith(dir, "<event id=\"2\"/>", "<event id=\"1\"/>"));
+    var res = catalog.loadEvents(smallXmlWith(dir, "<event id=\"2\"/>", "<event id=\"1\"/>"));
     assertFalse(res.isSuccess());
     assertTrue(res.getDetails().contains("more than one market maker"), res.getDetails());
   }
 
   @Test
   void testEventWithoutMarketMakerFails(@TempDir Path dir) throws Exception {
-    var res = loader.load(smallXmlWith(dir, "<event id=\"2\"/>", ""));
+    var res = catalog.loadEvents(smallXmlWith(dir, "<event id=\"2\"/>", ""));
     assertFalse(res.isSuccess());
     assertTrue(res.getDetails().contains("Event ID 2 has no market maker"), res.getDetails());
   }
@@ -117,8 +120,8 @@ class Ex2LoaderTest {
       {"ex2-event-two-mms.xml", "DUPLICATE_MM"},
     };
     for (var c : cases) {
-      assertTrue(loader.load(Path.of("test-data/ex-2/small.xml")).isSuccess());
-      var res = loader.load(Path.of("test-data/ex-2/invalid", c[0]));
+      assertTrue(catalog.loadEvents(Path.of("test-data/ex-2/small.xml")).isSuccess());
+      var res = catalog.loadEvents(Path.of("test-data/ex-2/invalid", c[0]));
       assertFalse(res.isSuccess(), c[0] + " must be rejected");
       assertEquals(c[1], res.getMessage(), c[0] + " rejected for the wrong reason: " + res.getDetails());
       assertEquals(2, eventRepo.getAll().size(), c[0] + " must not replace the loaded file");
@@ -129,7 +132,7 @@ class Ex2LoaderTest {
   @Test
   void testEx1MultipleXmlFailsBecauseV1NotSupported() {
     var path = Path.of("test-data/ex-1/multiple.xml");
-    var res = loader.load(path);
+    var res = catalog.loadEvents(path);
     assertFalse(res.isSuccess(), "ex-1 multiple.xml must fail because V1 schema is not supported");
   }
 }

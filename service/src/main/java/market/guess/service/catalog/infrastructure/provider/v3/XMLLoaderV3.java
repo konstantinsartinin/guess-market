@@ -9,11 +9,12 @@ import javax.xml.stream.XMLStreamException;
 import market.guess.api.LoadResult;
 import market.guess.api.Result;
 import market.guess.service.catalog.infrastructure.mapper.v3.EventMapperV3;
+import market.guess.service.catalog.infrastructure.provider.Loader;
 import market.guess.service.catalog.infrastructure.repository.EventRepository;
 import market.guess.service.catalog.model.v3.GMEvent;
 import market.guess.service.catalog.model.v3.GuessMarket;
 
-public final class XMLLoaderV3 {
+public final class XMLLoaderV3 implements Loader {
   private final JAXBContext contextV3;
   private final XMLInputFactory xmlInput;
   private final EventRepository eventRepository;
@@ -35,6 +36,7 @@ public final class XMLLoaderV3 {
     xmlInput.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
   }
 
+  @Override
   public synchronized Result<LoadResult> load(InputStream in, String source, String uploader) {
     if (in == null) {
       return Result.error("INVALID_INPUT", "No file content was provided.");

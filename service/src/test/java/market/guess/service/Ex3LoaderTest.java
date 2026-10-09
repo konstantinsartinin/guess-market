@@ -12,20 +12,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import market.guess.model.event.EventStatus;
+import market.guess.service.catalog.LocalCatalogContext;
+import market.guess.service.catalog.infrastructure.MarketContext;
 import market.guess.service.catalog.infrastructure.mapper.v3.EventMapperV3;
 import market.guess.service.catalog.infrastructure.provider.v3.XMLLoaderV3;
 import market.guess.service.catalog.infrastructure.provider.v3.XMLValidatorV3;
 import market.guess.service.catalog.infrastructure.repository.InMemoryEventRepository;
+import market.guess.service.catalog.infrastructure.repository.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class Ex3LoaderTest {
   private InMemoryEventRepository eventRepo;
+  private InMemoryUserRepository userRepo;
   private XMLLoaderV3 loader;
 
   @BeforeEach
   void setUp() {
     eventRepo = new InMemoryEventRepository();
+    userRepo = new InMemoryUserRepository();
     loader = new XMLLoaderV3(eventRepo, new EventMapperV3(), new XMLValidatorV3());
   }
 
@@ -68,6 +73,15 @@ class Ex3LoaderTest {
       assertEquals("NAME_TAKEN", loader.load(again, "small.xml", "carol").getMessage());
     }
     assertEquals(4, eventRepo.getAll().size());
+  }
+
+  @Test
+  void pathLoadsThroughTheCatalogHaveNoUploaderAndAreRefused() {
+    var catalog =
+        new LocalCatalogContext(loader, new MarketContext(eventRepo, userRepo), eventRepo);
+    var res = catalog.loadEvents(Path.of("test-data/ex-3/small.xml"));
+    assertEquals("INVALID_UPLOADER", res.getMessage());
+    assertTrue(eventRepo.getAll().isEmpty());
   }
 
   @Test
