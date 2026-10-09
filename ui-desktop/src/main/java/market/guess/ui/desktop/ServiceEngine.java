@@ -44,9 +44,9 @@ public final class ServiceEngine {
     Loader loader = new XMLLoaderV2(eventRepo, userRepo, mapper, validator);
 
     this.catalogContext = new LocalCatalogContext(loader, marketContextInfrastructure, eventRepo);
-    this.accountContext = new LocalAccountContext(userRepo);
-
     LedgerContext ledgerContext = new LedgerContext(userRepo, clock);
+    this.accountContext = new LocalAccountContext(userRepo, ledgerContext);
+
     RiskEngine risk = new LocalRiskEngine(eventRepo);
     MatchingEngine matching = new LocalMatchingEngine(clock);
     FulfillmentContext fulfillment = new LocalFulfillmentContext(ledgerContext);
