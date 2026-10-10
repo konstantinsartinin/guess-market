@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.apache.catalina.core.StandardContext;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.catalina.webresources.DirResourceSet;
 import org.apache.catalina.webresources.StandardRoot;
@@ -16,6 +17,7 @@ import org.apache.tomcat.util.scan.StandardJarScanner;
 
 final class TestServer implements AutoCloseable {
   private final Tomcat tomcat;
+  private final StandardContext ctx;
   final String api;
 
   TestServer(Path base) throws Exception {
@@ -25,7 +27,7 @@ final class TestServer implements AutoCloseable {
     tomcat.getConnector();
 
     var docBase = Files.createDirectories(base.resolve("webapp"));
-    var ctx = tomcat.addWebapp("/guess-market", docBase.toString());
+    ctx = (StandardContext) tomcat.addWebapp("/guess-market", docBase.toString());
     ctx.setParentClassLoader(TestServer.class.getClassLoader());
     ((StandardJarScanner) ctx.getJarScanner()).setScanClassPath(false);
     var resources = new StandardRoot(ctx);
@@ -39,6 +41,10 @@ final class TestServer implements AutoCloseable {
 
     tomcat.start();
     api = "http://localhost:" + tomcat.getConnector().getLocalPort() + "/guess-market/api";
+  }
+
+  Path tempDir() {
+    return Path.of(ctx.getWorkPath());
   }
 
   static HttpClient client() {
