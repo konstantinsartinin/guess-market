@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * GET /api/users: every account on the server with the facts the spec asks to show about other
@@ -19,9 +20,11 @@ public final class UsersServlet extends HttpServlet {
     if (Sessions.requireUser(req, res) == null) {
       return;
     }
-    var engine = ServerEngine.from(getServletContext());
-    var rows =
-        engine.users().getAll().stream()
+    Json.send(res, HttpServletResponse.SC_OK, rows(ServerEngine.from(getServletContext())));
+  }
+
+  static List<UserRow> rows(ServerEngine engine) {
+    return engine.users().getAll().stream()
             .map(
                 u ->
                     new UserRow(
@@ -30,7 +33,6 @@ public final class UsersServlet extends HttpServlet {
                         engine.events().getAll().stream()
                             .anyMatch(e -> u.getName().equalsIgnoreCase(e.getMarketMaker())),
                         engine.sessions().isOnline(u.getName())))
-            .toList();
-    Json.send(res, HttpServletResponse.SC_OK, rows);
+        .toList();
   }
 }

@@ -2,6 +2,7 @@ package market.guess.server;
 
 import jakarta.servlet.ServletContext;
 import java.time.Clock;
+import java.util.concurrent.atomic.AtomicLong;
 import market.guess.api.AccountContext;
 import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
@@ -33,6 +34,7 @@ public final class ServerEngine {
   private final AccountContext accounts;
   private final GuessMarketContext market;
   private final Sessions sessions;
+  private final AtomicLong version = new AtomicLong();
 
   public ServerEngine(Clock clock) {
     var marketInfra = new MarketContext(events, users);
@@ -85,5 +87,13 @@ public final class ServerEngine {
 
   public Sessions sessions() {
     return sessions;
+  }
+
+  public long version() {
+    return version.get();
+  }
+
+  public void changed() {
+    version.incrementAndGet();
   }
 }

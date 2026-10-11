@@ -19,6 +19,7 @@ public final class EngineBootstrap implements ServletContextListener, HttpSessio
     var engine = ServerEngine.from(se.getSession().getServletContext());
     if (engine != null) {
       engine.sessions().release(se.getSession());
+      engine.changed(); // a timed-out user shows as offline to everyone else
     }
   }
 }

@@ -16,10 +16,15 @@ public final class EngineLockFilter extends HttpFilter {
   @Override
   protected void doFilter(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
       throws IOException, ServletException {
-    var held = "GET".equals(req.getMethod()) ? lock.readLock() : lock.writeLock();
+    var method = req.getMethod();
+    var write = !"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method);
+    var held = write ? lock.writeLock() : lock.readLock();
     held.lock();
     try {
       chain.doFilter(req, res);
+      if (write) {
+        ServerEngine.from(getServletContext()).changed();
+      }
     } finally {
       held.unlock();
     }
