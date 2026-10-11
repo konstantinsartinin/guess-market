@@ -13,6 +13,7 @@
   <classpathentry kind="output" path="bin"/>	
   <classpathentry kind="src" path="/guess-market-api"/>
   <classpathentry kind="src" path="/guess-market-service"/>
+  <classpathentry kind="src" path="/guess-market-ui-fx"/>
   <classpathentry kind="lib" path="../lib/junit/junit-platform-console-standalone-6.1.1.jar"/>
   <!-- Required OpenJFX JARs explicitly placed on the Modulepath -->
   <classpathentry kind="lib" path="../lib/openjfx/javafx.base.jar"/>

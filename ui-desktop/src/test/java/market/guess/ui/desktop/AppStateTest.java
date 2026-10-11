@@ -28,7 +28,9 @@ class AppStateTest {
     var res = engine.getCatalogContext().loadEvents(path);
     assertTrue(res.isSuccess(), "Loading small.xml should succeed");
     catalog = engine.getCatalogContext();
-    state = new AppState(engine);
+    state =
+        new AppState(
+            engine.getCatalogContext(), engine.getMarketContext(), engine.getAccountContext());
     state.setLoadedFile(path.toString());
     state.refreshData();
   }

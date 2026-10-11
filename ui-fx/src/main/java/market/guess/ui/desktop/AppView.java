@@ -29,14 +29,6 @@ public final class AppView {
   private final AppState state;
   private AppController controller;
 
-  public AppView(Stage stage) {
-    this(stage, new ServiceEngine());
-  }
-
-  public AppView(Stage stage, ServiceEngine engine) {
-    this(stage, engine.getCatalogContext(), engine.getMarketContext(), engine.getAccountContext());
-  }
-
   public AppView(
       Stage stage,
       CatalogContext catalogContext,

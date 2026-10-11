@@ -3,6 +3,7 @@
 	<name>guess-market-ui-desktop</name>
 	<comment></comment>
 	<projects>
+		<project>guess-market-ui-fx</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>

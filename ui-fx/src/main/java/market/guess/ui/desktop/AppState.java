@@ -84,14 +84,6 @@ public final class AppState {
   private final StringProperty toast = new SimpleStringProperty(null);
   private final StringProperty pendingFile = new SimpleStringProperty(null);
 
-  public AppState() {
-    this(new ServiceEngine());
-  }
-
-  public AppState(ServiceEngine engine) {
-    this(engine.getCatalogContext(), engine.getMarketContext(), engine.getAccountContext());
-  }
-
   public AppState(
       CatalogContext catalogContext,
       GuessMarketContext marketContext,

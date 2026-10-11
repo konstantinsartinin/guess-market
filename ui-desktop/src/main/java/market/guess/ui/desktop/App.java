@@ -6,7 +6,9 @@ import javafx.stage.Stage;
 public final class App extends Application {
   @Override
   public void start(Stage stage) {
-    new AppView(stage);
+    var engine = new ServiceEngine();
+    new AppView(
+        stage, engine.getCatalogContext(), engine.getMarketContext(), engine.getAccountContext());
     stage.show();
   }
 }
