@@ -1,7 +1,9 @@
 package market.guess.server;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import market.guess.api.Result;
@@ -51,6 +53,15 @@ public final class Sessions {
       active.remove(name.toLowerCase(), session.getId());
       session.removeAttribute(USER);
     }
+  }
+
+  public static String requireUser(HttpServletRequest req, HttpServletResponse res)
+      throws IOException {
+    var user = currentUser(req);
+    if (user == null) {
+      Json.error(res, HttpServletResponse.SC_UNAUTHORIZED, "NOT_LOGGED_IN", "Please log in first.");
+    }
+    return user;
   }
 
   public static String currentUser(HttpServletRequest req) {

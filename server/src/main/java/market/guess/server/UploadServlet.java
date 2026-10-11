@@ -27,9 +27,8 @@ public final class UploadServlet extends HttpServlet {
 
   @Override
   protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
-    var user = Sessions.currentUser(req);
+    var user = Sessions.requireUser(req, res);
     if (user == null) {
-      Json.error(res, HttpServletResponse.SC_UNAUTHORIZED, "NOT_LOGGED_IN", "Please log in first.");
       return;
     }
 
