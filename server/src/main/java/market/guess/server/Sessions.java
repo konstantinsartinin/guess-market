@@ -55,6 +55,10 @@ public final class Sessions {
     }
   }
 
+  public boolean isOnline(String name) {
+    return active.containsKey(name.toLowerCase());
+  }
+
   public static String requireUser(HttpServletRequest req, HttpServletResponse res)
       throws IOException {
     var user = currentUser(req);
