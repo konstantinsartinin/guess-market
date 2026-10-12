@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import market.guess.model.ledger.UserSummaryDTO;
 
 /**
  * GET /api/users: every account on the server with the facts the spec asks to show about other
@@ -13,8 +14,6 @@ import java.util.List;
  */
 @WebServlet("/api/users")
 public final class UsersServlet extends HttpServlet {
-  record UserRow(String username, String balance, boolean marketMaker, boolean online) {}
-
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
     if (Sessions.requireUser(req, res) == null) {
@@ -23,11 +22,11 @@ public final class UsersServlet extends HttpServlet {
     Json.send(res, HttpServletResponse.SC_OK, rows(ServerEngine.from(getServletContext())));
   }
 
-  static List<UserRow> rows(ServerEngine engine) {
+  static List<UserSummaryDTO> rows(ServerEngine engine) {
     return engine.users().getAll().stream()
             .map(
                 u ->
-                    new UserRow(
+                    new UserSummaryDTO(
                         u.getName(),
                         u.getLedger().getBalance().toPlainString(),
                         engine.events().getAll().stream()

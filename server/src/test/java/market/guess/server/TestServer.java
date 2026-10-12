@@ -15,12 +15,12 @@ import org.apache.catalina.webresources.DirResourceSet;
 import org.apache.catalina.webresources.StandardRoot;
 import org.apache.tomcat.util.scan.StandardJarScanner;
 
-final class TestServer implements AutoCloseable {
+public final class TestServer implements AutoCloseable {
   private final Tomcat tomcat;
   private final StandardContext ctx;
-  final String api;
+  public final String api;
 
-  TestServer(Path base) throws Exception {
+  public TestServer(Path base) throws Exception {
     tomcat = new Tomcat();
     tomcat.setBaseDir(base.toString());
     tomcat.setPort(0);
@@ -47,7 +47,7 @@ final class TestServer implements AutoCloseable {
     return Path.of(ctx.getWorkPath());
   }
 
-  static HttpClient client() {
+  public static HttpClient client() {
     return HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
   }
 

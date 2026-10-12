@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import market.guess.model.event.EventSummaryDTO;
 import market.guess.model.ledger.LedgerDTO;
+import market.guess.model.ledger.UserSummaryDTO;
 
 /**
  * GET /api/sync?since={version}: what a polling client needs to refresh. If nothing changed since
@@ -22,7 +23,7 @@ public final class SyncServlet extends HttpServlet {
       boolean changed,
       long version,
       List<EventSummaryDTO> events,
-      List<UsersServlet.UserRow> users,
+      List<UserSummaryDTO> users,
       LedgerDTO account) {}
 
   @Override
