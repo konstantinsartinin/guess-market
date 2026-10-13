@@ -8,10 +8,12 @@ import market.guess.api.LoadResult;
 public final class InitialLoadTask extends Task<LoadResult> {
   private final CatalogContext catalog;
   private final Path path;
+  private final boolean slow;
 
-  public InitialLoadTask(CatalogContext catalog, Path path) {
+  public InitialLoadTask(CatalogContext catalog, Path path, boolean slow) {
     this.catalog = catalog;
     this.path = path;
+    this.slow = slow;
   }
 
   @Override
@@ -21,7 +23,7 @@ public final class InitialLoadTask extends Task<LoadResult> {
       return null;
     }
 
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; slow && i < 20; i++) {
       if (isCancelled()) {
         return null;
       }

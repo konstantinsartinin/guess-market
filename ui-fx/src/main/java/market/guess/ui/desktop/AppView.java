@@ -34,11 +34,20 @@ public final class AppView {
       CatalogContext catalogContext,
       GuessMarketContext marketContext,
       AccountContext accountContext) {
+    this(stage, catalogContext, marketContext, accountContext, null);
+  }
+
+  public AppView(
+      Stage stage,
+      CatalogContext catalogContext,
+      GuessMarketContext marketContext,
+      AccountContext accountContext,
+      String sessionUser) {
     this.stage = stage;
     this.catalogContext = catalogContext;
     this.marketContext = marketContext;
     this.accountContext = accountContext;
-    this.state = new AppState(catalogContext, marketContext, accountContext);
+    this.state = new AppState(catalogContext, marketContext, accountContext, sessionUser);
     stage.initStyle(StageStyle.TRANSPARENT);
     initScene();
   }

@@ -143,6 +143,7 @@
             <fx:include fx:id="loadDialog" managed="false" source="controllers/dialog_load.fxml" visible="false" />
             <fx:include fx:id="createEventDialog" managed="false" source="controllers/dialog_create_event.fxml" visible="false" />
             <fx:include fx:id="resolveDialog" managed="false" source="controllers/dialog_resolve.fxml" visible="false" />
+            <fx:include fx:id="depositDialog" managed="false" source="controllers/dialog_deposit.fxml" visible="false" />
          </children>
       </StackPane>
       <StackPane fx:id="toastContainer" mouseTransparent="true" pickOnBounds="false">

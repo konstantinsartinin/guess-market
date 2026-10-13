@@ -36,7 +36,8 @@
             <!-- Virtualized Users List -->
             <ListView fx:id="userListContainer" styleClass="gm-scroll-transparent, gm-list-view" VBox.vgrow="ALWAYS" />
             <!-- Create Event Button -->
-            <Button maxWidth="1.7976931348623157E308" onAction="#handleCreateNewEvent" styleClass="gm-btn, gm-btn-primary" text="+ Create New Event" />
+            <Button fx:id="createEventBtn" maxWidth="1.7976931348623157E308" onAction="#handleCreateNewEvent" styleClass="gm-btn, gm-btn-primary" text="+ Create New Event" />
+            <Button fx:id="depositBtn" maxWidth="1.7976931348623157E308" onAction="#handleDeposit" styleClass="gm-btn, gm-btn-primary" text="Deposit Funds" />
          </children>
       </VBox>
       <!-- Right Card: User Details -->

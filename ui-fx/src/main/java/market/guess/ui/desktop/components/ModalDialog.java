@@ -4,5 +4,6 @@ public enum ModalDialog {
   NONE,
   LOAD,
   CREATE_EVENT,
-  RESOLVE
+  RESOLVE,
+  DEPOSIT
 }

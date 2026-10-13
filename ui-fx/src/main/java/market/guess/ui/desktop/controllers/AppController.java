@@ -85,6 +85,8 @@ public class AppController {
   @FXML private CreateEventDialogController createEventDialogController;
   @FXML private Node resolveDialog;
   @FXML private ResolveDialogController resolveDialogController;
+  @FXML private Node depositDialog;
+  @FXML private DepositDialogController depositDialogController;
 
   private Node currentlyActiveContent;
 
@@ -95,6 +97,8 @@ public class AppController {
     createEventDialogController.setOnCreate((CreateEventRequest req) -> createEvent(req));
     resolveDialogController.setOnCancel(this::closeDialog);
     resolveDialogController.setOnConfirm(this::resolveEvent);
+    depositDialogController.setOnCancel(this::closeDialog);
+    depositDialogController.setOnConfirm(this::deposit);
   }
 
   public void init(AppView appView) {
@@ -150,6 +154,7 @@ public class AppController {
     usersTabController.setOnCreateNewEvent(this::openCreateEventDialog);
     usersTabController.setOnToast(this::toast);
     usersTabController.setOnPlaceOrder(this::placeOrder);
+    usersTabController.setOnDeposit(this::openDepositDialog);
   }
 
   private void setupStateBindings() {
@@ -273,7 +278,7 @@ public class AppController {
     var state = getState();
     if (state == null) return;
 
-    boolean showEmpty = (state.getLoadedFile() == null);
+    boolean showEmpty = (state.getLoadedFile() == null) && !state.isRemote();
     boolean showEvents = !showEmpty && (state.getActiveTab() == AppTab.EVENTS);
     boolean showUsers = !showEmpty && (state.getActiveTab() == AppTab.USERS);
 
@@ -308,10 +313,13 @@ public class AppController {
     var state = getState();
     if (state == null || statusBarLabel == null) return;
 
-    if (state.getLoadedFile() == null) {
+    if (state.getLoadedFile() == null && !state.isRemote()) {
       statusBarLabel.setText(" IDLE   ");
     } else {
-      String fileName = Paths.get(state.getLoadedFile()).getFileName().toString();
+      String fileName =
+          state.isRemote()
+              ? state.getActingUserName()
+              : Paths.get(state.getLoadedFile()).getFileName().toString();
       statusBarLabel.setText(
           "   "
               + fileName
@@ -342,6 +350,10 @@ public class AppController {
     boolean isResolve = (state.getDialog() == ModalDialog.RESOLVE);
     resolveDialog.setVisible(isResolve);
     resolveDialog.setManaged(isResolve);
+
+    boolean isDeposit = (state.getDialog() == ModalDialog.DEPOSIT);
+    depositDialog.setVisible(isDeposit);
+    depositDialog.setManaged(isDeposit);
   }
 
   private void updateToastOverlay() {
@@ -427,7 +439,8 @@ public class AppController {
     state.setPendingFile(picked.getAbsolutePath());
 
     var loadTask =
-        new InitialLoadTask(appView.getCatalogContext(), Paths.get(state.getPendingFile()));
+        new InitialLoadTask(
+            appView.getCatalogContext(), Paths.get(state.getPendingFile()), !state.isRemote());
     this.currentLoadTask = loadTask;
 
     loadTask.setOnRunning(
@@ -503,6 +516,27 @@ public class AppController {
     state.setResolveSelectedOption(null);
     resolveDialogController.reset();
     state.setDialog(ModalDialog.RESOLVE);
+  }
+
+  public void openDepositDialog() {
+    depositDialogController.reset();
+    appView.getState().setDialog(ModalDialog.DEPOSIT);
+  }
+
+  public void deposit(String amount) {
+    var state = appView.getState();
+    var user = state.getActingUserName();
+    async(
+        () -> appView.getAccountContext().deposit(user, amount),
+        res -> {
+          if (res.isSuccess()) {
+            state.refreshData();
+            state.setDialog(ModalDialog.NONE);
+            toast("Deposited " + Format.money(new BigDecimal(amount)));
+          } else {
+            toast("Deposit failed: " + res.getDetails());
+          }
+        });
   }
 
   public void createEvent(CreateEventRequest req) {

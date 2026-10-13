@@ -61,7 +61,7 @@
                <children>
                   <Label fx:id="eventCountLabel" styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="0 of 0 events shown" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button onAction="#handleNewEvent" styleClass="gm-btn, gm-btn-secondary" text="+ New Event" />
+                  <Button fx:id="newEventBtn" onAction="#handleNewEvent" styleClass="gm-btn, gm-btn-secondary" text="+ New Event" />
                </children>
             </HBox>
          </children>
@@ -85,8 +85,8 @@
                         </VBox>
                         <HBox spacing="7.0">
                            <children>
-                              <Button fx:id="openEventBtn" onAction="#handleOpenEvent" styleClass="gm-btn, gm-btn-primary" text="Open Event" />
-                              <Button fx:id="closeEventBtn" onAction="#handleCloseEvent" styleClass="gm-btn, gm-btn-secondary" text="Close &amp; Resolve…" />
+                              <Button fx:id="openEventBtn" minWidth="-Infinity" onAction="#handleOpenEvent" styleClass="gm-btn, gm-btn-primary" text="Open Event" />
+                              <Button fx:id="closeEventBtn" minWidth="-Infinity" onAction="#handleCloseEvent" styleClass="gm-btn, gm-btn-secondary" text="Close &amp; Resolve…" />
                            </children>
                         </HBox>
                      </children>

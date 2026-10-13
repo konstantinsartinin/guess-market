@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane styleClass="gm-modal-scrim" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="market.guess.ui.desktop.controllers.DepositDialogController">
+   <children>
+      <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="400.0" styleClass="gm-card" StackPane.alignment="CENTER">
+         <children>
+            <HBox alignment="CENTER_LEFT" styleClass="gm-divider-bottom">
+               <padding>
+                  <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+               </padding>
+               <children>
+                  <Label styleClass="gm-text-lg, gm-font-bold, gm-text-ink" text="Deposit funds" />
+               </children>
+            </HBox>
+            <VBox spacing="8.0">
+               <padding>
+                  <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+               </padding>
+               <children>
+                  <Label styleClass="gm-text-base, gm-font-medium, gm-text-ink2" text="Amount to add to your account" />
+                  <TextField fx:id="amountField" onAction="#handleConfirm" promptText="100.00" styleClass="gm-textfield, gm-textfield-mono" />
+               </children>
+            </VBox>
+            <HBox alignment="CENTER_LEFT" spacing="9.0" styleClass="gm-divider-top">
+               <padding>
+                  <Insets bottom="14.0" left="20.0" right="20.0" top="14.0" />
+               </padding>
+               <children>
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button onAction="#handleCancel" styleClass="gm-btn, gm-btn-secondary" text="Cancel" />
+                  <Button fx:id="confirmBtn" disable="true" onAction="#handleConfirm" styleClass="gm-btn, gm-btn-primary" text="Deposit" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</StackPane>

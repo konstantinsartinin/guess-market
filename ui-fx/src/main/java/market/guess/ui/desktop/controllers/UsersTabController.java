@@ -3,6 +3,7 @@ package market.guess.ui.desktop.controllers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
@@ -47,11 +48,14 @@ public class UsersTabController {
   private Runnable onCreateNewEvent;
   private Consumer<String> onToast;
   private OrderPlacer onPlaceOrder;
+  private Runnable onDeposit;
   private Graphic sparkline;
   private boolean updatingSelection = false;
 
   @FXML private StackPane sparklineBox;
   @FXML private ListView<UserData> userListContainer;
+  @FXML private Button createEventBtn;
+  @FXML private Button depositBtn;
   @FXML private VBox userDetailCard;
   @FXML private Label userNameLabel;
   @FXML private Label userRolePill;
@@ -86,6 +90,11 @@ public class UsersTabController {
     sparkline = SparklineGraphic.create();
     sparklineBox.getChildren().setAll(sparkline.node);
 
+    createEventBtn.setVisible(!state.isRemote());
+    createEventBtn.setManaged(!state.isRemote());
+    depositBtn.setVisible(state.isRemote());
+    depositBtn.setManaged(state.isRemote());
+
     userListContainer.setCellFactory(lv -> new UserListCell());
     userListContainer
         .getSelectionModel()
@@ -95,6 +104,9 @@ public class UsersTabController {
               if (updatingSelection) return;
               if (newVal != null && state != null) {
                 state.setActingUser(newVal);
+                if (state.isRemote() && !newVal.equals(state.actingUser())) {
+                  Platform.runLater(this::refreshUserList);
+                }
               }
             });
 
@@ -163,6 +175,10 @@ public class UsersTabController {
 
   public void setOnToast(Consumer<String> onToast) {
     this.onToast = onToast;
+  }
+
+  public void setOnDeposit(Runnable onDeposit) {
+    this.onDeposit = onDeposit;
   }
 
   public void setOnPlaceOrder(OrderPlacer onPlaceOrder) {
@@ -427,6 +443,13 @@ public class UsersTabController {
   private void handleCreateNewEvent() {
     if (onCreateNewEvent != null) {
       onCreateNewEvent.run();
+    }
+  }
+
+  @FXML
+  private void handleDeposit() {
+    if (onDeposit != null) {
+      onDeposit.run();
     }
   }
 

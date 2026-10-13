@@ -47,6 +47,7 @@ public class EventsTabController {
   private Graphic equalizer;
   private boolean updatingSelection = false;
 
+  @FXML private Button newEventBtn;
   @FXML private Button methodFilterAllBtn;
   @FXML private Button methodFilterLmsrBtn;
   @FXML private Button methodFilterObBtn;
@@ -113,6 +114,8 @@ public class EventsTabController {
 
   public void init(AppState state) {
     this.state = state;
+    newEventBtn.setVisible(!state.isRemote());
+    newEventBtn.setManaged(!state.isRemote());
     equalizer = EqualizerGraphic.create();
     liveBarsBox.getChildren().setAll(equalizer.getNode());
 

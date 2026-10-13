@@ -45,6 +45,7 @@ public final class AppState {
   private final CatalogContext catalogContext;
   private final GuessMarketContext marketContext;
   private final AccountContext accountContext;
+  private final String sessionUser;
 
   private final StringProperty loadedFile = new SimpleStringProperty(null);
 
@@ -88,9 +89,19 @@ public final class AppState {
       CatalogContext catalogContext,
       GuessMarketContext marketContext,
       AccountContext accountContext) {
+    this(catalogContext, marketContext, accountContext, null);
+  }
+
+  public AppState(
+      CatalogContext catalogContext,
+      GuessMarketContext marketContext,
+      AccountContext accountContext,
+      String sessionUser) {
     this.catalogContext = catalogContext;
     this.marketContext = marketContext;
     this.accountContext = accountContext;
+    this.sessionUser = sessionUser;
+    actingUserName.set(sessionUser);
 
     selectedEventId.addListener((obs, oldVal, newVal) -> updateSelectedEvent());
     events.addListener((ListChangeListener<EventData>) c -> updateSelectedEvent());
@@ -302,6 +313,9 @@ public final class AppState {
     boolean isMm =
         allEvents.stream().anyMatch(e -> e.mm != null && acc.owner().equalsIgnoreCase(e.mm));
     String role = isMm ? "Market Maker" : "Trader";
+    if (acc.owner().equalsIgnoreCase(sessionUser)) {
+      role += " (you)";
+    }
 
     UserData u = new UserData(acc.owner(), role, bal, acc.blocked(), isMm);
 
@@ -442,6 +456,10 @@ public final class AppState {
     actingUser.set(u);
   }
 
+  public boolean isRemote() {
+    return sessionUser != null;
+  }
+
   public CatalogContext getCatalogContext() {
     return catalogContext;
   }
@@ -514,6 +532,7 @@ public final class AppState {
   }
 
   public void setActingUserName(String name) {
+    if (isRemote()) return;
     this.actingUserName.set(name);
   }
 
@@ -530,6 +549,7 @@ public final class AppState {
   }
 
   public void setActingUser(UserData u) {
+    if (isRemote()) return;
     this.actingUser.set(u);
     if (u != null) {
       this.actingUserName.set(u.name);
