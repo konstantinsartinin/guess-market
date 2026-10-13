@@ -33,8 +33,7 @@ echo "=== Generating executable manifests ==="
 # this line is the entire classpath at runtime.
 for e in $EXECUTABLES; do
   CPLINE=""
-  for m in $MODULES; do
-    [ "$m" = "$e" ] && continue
+  for m in $(deps_of "$e"); do
     CPLINE="$CPLINE${CPLINE:+ }$m.jar"
   done
   for d in $RUNTIME_LIB_DIRS; do
@@ -49,6 +48,7 @@ done
 
 echo "=== Packaging ==="
 for m in $MODULES; do
+  [ "$m" = "$WAR_MODULE" ] && continue # ships as a WAR, below
   case " $EXECUTABLES " in
   *" $m "*)
     "$JAR" --create --file "$DIST/$m.jar" --main-class "$(mainclass_of "$m")" \
@@ -71,6 +71,39 @@ EOF
 done
 
 [ -f README.pdf ] && cp README.pdf "$DIST/"
+
+echo "=== Exercise 3: WAR ==="
+# The WAR carries everything the server needs; Tomcat only provides the servlet API.
+WARDIR="$TMP/war"
+rm -rf "$WARDIR" && mkdir -p "$WARDIR/WEB-INF/lib"
+cp -r "build/classes/$WAR_MODULE" "$WARDIR/WEB-INF/classes"
+for m in $(deps_of "$WAR_MODULE"); do
+  cp "$DIST/$m.jar" "$WARDIR/WEB-INF/lib/"
+done
+for d in $WAR_LIB_DIRS; do
+  for j in lib/"$d"/*.jar; do
+    is_shippable_jar "$j" || continue
+    cp "$j" "$WARDIR/WEB-INF/lib/"
+  done
+done
+EX3="$DIST/ex3"
+mkdir -p "$EX3"
+"$JAR" --create --file "$EX3/$WAR_NAME.war" -C "$WARDIR" .
+echo "  $EX3/$WAR_NAME.war"
+"$JAR" --list --file "$EX3/$WAR_NAME.war" | grep 'WEB-INF/lib/.' | sed 's/^/    /'
+
+echo "=== Exercise 3: client directory ==="
+CDIR="$EX3/client"
+mkdir -p "$CDIR/lib"
+cp "$DIST/$CLIENT.jar" "$CDIR/"
+for m in $(deps_of "$CLIENT"); do
+  cp "$DIST/$m.jar" "$CDIR/"
+done
+for d in $CLIENT_LIB_DIRS; do
+  cp -r "$DIST/lib/$d" "$CDIR/lib/"
+done
+cp "$DIST/run-${CLIENT#ui-}.bat" "$CDIR/"
+ls "$CDIR" | sed 's/^/    /'
 
 echo "=== Manifest as it actually landed in the jar ==="
 # Cheapest check that prevents a Level-0: if Main-Class or Class-Path didn't

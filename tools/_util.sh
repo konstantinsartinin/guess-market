@@ -22,6 +22,14 @@ MAINCLASS_ui_console="market.guess.ui.console.App"
 MAINCLASS_ui_desktop="market.guess.ui.desktop.Launcher"
 MAINCLASS_ui_client="market.guess.ui.client.Launcher"
 
+# Exercise 3 submission: one WAR for Tomcat's webapps/ and a self-contained client directory.
+# The WAR is named after the context path the client expects (/guess-market).
+WAR_MODULE="server"
+WAR_NAME="guess-market"
+WAR_LIB_DIRS="gson jaxb"
+CLIENT="ui-client"
+CLIENT_LIB_DIRS="gson openjfx okhttp"
+
 JAVA_HOME_DIR=$(java -XshowSettings:properties -version 2>&1 | tr -d '\r' | sed -n 's/^ *java\.home = //p')
 case "$(uname -s)" in
   CYGWIN*|MINGW*|MSYS*)
