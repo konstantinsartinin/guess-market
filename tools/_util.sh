@@ -5,7 +5,7 @@ case "$(uname -s)" in
   *) SEP=":" ;;
 esac
 
-MODULES="api service server ui-fx ui-console ui-desktop"
+MODULES="api service server ui-fx ui-console ui-desktop ui-client"
 
 DEPS_api=""
 DEPS_service="api"
@@ -13,12 +13,14 @@ DEPS_server="api service"
 DEPS_ui_console="api service"
 DEPS_ui_fx="api"
 DEPS_ui_desktop="api service ui-fx"
+DEPS_ui_client="api ui-fx"
 
-RUNTIME_LIB_DIRS="pico jaxb gson openjfx"
+RUNTIME_LIB_DIRS="pico jaxb gson openjfx okhttp"
 
-EXECUTABLES="ui-console ui-desktop"
+EXECUTABLES="ui-console ui-desktop ui-client"
 MAINCLASS_ui_console="market.guess.ui.console.App"
 MAINCLASS_ui_desktop="market.guess.ui.desktop.Launcher"
+MAINCLASS_ui_client="market.guess.ui.client.Launcher"
 
 JAVA_HOME_DIR=$(java -XshowSettings:properties -version 2>&1 | tr -d '\r' | sed -n 's/^ *java\.home = //p')
 case "$(uname -s)" in
