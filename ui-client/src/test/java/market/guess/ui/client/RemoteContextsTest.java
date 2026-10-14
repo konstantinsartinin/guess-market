@@ -6,7 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import market.guess.model.event.EventStatus;
 import market.guess.server.TestServer;
@@ -81,6 +85,68 @@ class RemoteContextsTest {
       maya.logout();
       assertTrue(impostor.login("maya").isSuccess());
     }
+  }
+
+  @Test
+  void aWholeEventLifecycleConservesMoney() throws Exception {
+    var traders = List.of("Uri", "Vered", "Wim", "Xena");
+    var clients = new ArrayList<ServerClient>();
+    try (var ora = new ServerClient(server.api)) {
+      ora.login("Ora");
+      var catalog = new RemoteCatalogContext(ora);
+      var loaded = catalog.loadEvents(Path.of("test-data/ex-3/multiple.xml"));
+      assertEquals(3, loaded.getData().eventsLoaded());
+      var key =
+          catalog.getAllEvents().getData().stream()
+              .filter(e -> e.name().equals("Will it rain tomorrow ?"))
+              .findFirst()
+              .orElseThrow()
+              .key();
+      new RemoteAccountContext(ora).deposit("Ora", "1000");
+      assertTrue(catalog.openEvent(key).isSuccess());
+
+      for (var name : traders) {
+        var c = new ServerClient(server.api);
+        clients.add(c);
+        c.login(name);
+        new RemoteAccountContext(c).deposit(name, "100");
+      }
+      var pool = Executors.newFixedThreadPool(traders.size());
+      var orders = new ArrayList<Future<Boolean>>();
+      for (var c : clients) {
+        orders.add(
+            pool.submit(
+                () ->
+                    new RemoteGuessMarketContext(c)
+                        .placeOrder("", key, key + ":0", "BUY", BigDecimal.ONE, 5)
+                        .isSuccess()));
+      }
+      for (var order : orders) {
+        assertTrue(order.get(10, TimeUnit.SECONDS));
+      }
+      pool.shutdown();
+
+      var beforePayout = balance(clients.get(0), "Uri");
+      var settled = new RemoteGuessMarketContext(ora).settleEvent("Ora", key, key + ":0");
+      assertTrue(settled.isSuccess(), settled.getMessage());
+      assertEquals(EventStatus.SETTLED, catalog.getEvent(key).getData().summary().status());
+      assertEquals("0.00", catalog.getEvent(key).getData().summary().accountBalance());
+
+      assertEquals(new BigDecimal("4.50"), balance(clients.get(0), "Uri").subtract(beforePayout));
+
+      var total = balance(ora, "Ora");
+      for (var i = 0; i < traders.size(); i++) {
+        total = total.add(balance(clients.get(i), traders.get(i)));
+      }
+      assertEquals(new BigDecimal("1400.00"), total);
+    } finally {
+      clients.forEach(ServerClient::close);
+    }
+  }
+
+  private static BigDecimal balance(ServerClient client, String name) {
+    client.pull();
+    return new BigDecimal(new RemoteAccountContext(client).getAccount(name).getData().balance());
   }
 
   @Test
