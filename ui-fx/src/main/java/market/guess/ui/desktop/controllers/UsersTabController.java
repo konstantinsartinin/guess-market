@@ -7,6 +7,8 @@ import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
@@ -15,10 +17,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import market.guess.model.event.EventStatus;
 import market.guess.model.event.MechanismType;
+import market.guess.model.ledger.LedgerEntryDTO;
 import market.guess.ui.desktop.AppState;
 import market.guess.ui.desktop.components.TradeSide;
 import market.guess.ui.desktop.components.UserEventItemView;
@@ -65,6 +69,7 @@ public class UsersTabController {
   @FXML private HBox blockedBanner;
   @FXML private LineChart<Number, Number> balanceChart;
   @FXML private VBox participationRowsContainer;
+  @FXML private VBox ledgerRowsContainer;
 
   @FXML private VBox tradePanel;
   @FXML private Label noTradeEventLabel;
@@ -252,6 +257,13 @@ public class UsersTabController {
     }
     participationRowsContainer.getChildren().setAll(evRows);
 
+    // Account activity, newest first
+    var ledgerRows = new ArrayList<Node>(actor.ledger.size());
+    for (var entry : actor.ledger.reversed()) {
+      ledgerRows.add(buildLedgerRow(entry));
+    }
+    ledgerRowsContainer.getChildren().setAll(ledgerRows);
+
     // Trade Panel
     refreshTradePanel(actor);
   }
@@ -424,6 +436,40 @@ public class UsersTabController {
     }
 
     return valid;
+  }
+
+  private static Node buildLedgerRow(LedgerEntryDTO entry) {
+    var note = ledgerCell(entry.note(), -1, "gm-text-ink");
+    note.setMinWidth(0);
+    note.setMaxWidth(Double.MAX_VALUE);
+    HBox.setHgrow(note, Priority.ALWAYS);
+    var amount = ledgerCell(entry.amount(), 90, "gm-font-mono", "gm-text-ink");
+    amount.setAlignment(Pos.CENTER_RIGHT);
+    var balance = ledgerCell(entry.balanceAfter(), 90, "gm-font-mono", "gm-text-ink");
+    balance.setAlignment(Pos.CENTER_RIGHT);
+    var row =
+        new HBox(
+            8,
+            ledgerCell(entry.at(), 150, "gm-font-mono", "gm-text-ink2"),
+            ledgerCell(entry.type().name(), 96, "gm-text-ink2"),
+            note,
+            amount,
+            balance);
+    row.setAlignment(Pos.CENTER_LEFT);
+    row.setPadding(new Insets(7, 11, 7, 11));
+    row.getStyleClass().add("gm-divider-top");
+    return row;
+  }
+
+  private static Label ledgerCell(String text, double width, String... styleClasses) {
+    var label = new Label(text);
+    label.getStyleClass().add("gm-text-sm");
+    label.getStyleClass().addAll(styleClasses);
+    if (width > 0) {
+      label.setMinWidth(width);
+      label.setPrefWidth(width);
+    }
+    return label;
   }
 
   private Node buildParticipationRow(UserEventRow ev) {

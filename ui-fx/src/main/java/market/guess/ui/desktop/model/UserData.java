@@ -3,6 +3,7 @@ package market.guess.ui.desktop.model;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import market.guess.model.ledger.LedgerEntryDTO;
 
 public final class UserData {
   public final String name;
@@ -17,6 +18,7 @@ public final class UserData {
   public final boolean isMm;
   public final List<ChartPoint> balanceHistory = new ArrayList<>();
   public final List<UserEventRow> events = new ArrayList<>();
+  public final List<LedgerEntryDTO> ledger = new ArrayList<>();
 
   public UserData(String name, String role, double balance, boolean blocked, boolean isMm) {
     this.name = name;

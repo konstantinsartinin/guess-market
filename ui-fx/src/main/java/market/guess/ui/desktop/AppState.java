@@ -318,6 +318,9 @@ public final class AppState {
     }
 
     UserData u = new UserData(acc.owner(), role, bal, acc.blocked(), isMm);
+    if (acc.entries() != null) {
+      u.ledger.addAll(acc.entries());
+    }
 
     if (acc.entries() != null && !acc.entries().isEmpty()) {
       var entries = acc.entries();

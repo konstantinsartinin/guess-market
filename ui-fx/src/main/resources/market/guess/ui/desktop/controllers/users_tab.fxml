@@ -231,6 +231,34 @@
                               </VBox>
                            </children>
                         </VBox>
+                        <VBox spacing="7.0">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label styleClass="gm-text-base, gm-font-semibold, gm-text-ink" text="Account activity" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label styleClass="gm-text-sm, gm-font-regular, gm-text-ink2" text="newest first" />
+                                 </children>
+                              </HBox>
+                              <VBox styleClass="gm-card-panel">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="gm-bg-panel3">
+                                       <padding>
+                                          <Insets bottom="8.0" left="11.0" right="11.0" top="8.0" />
+                                       </padding>
+                                       <children>
+                                          <Label minWidth="150.0" prefWidth="150.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Time" />
+                                          <Label minWidth="96.0" prefWidth="96.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Type" />
+                                          <Label maxWidth="1.7976931348623157E308" minWidth="0.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Details" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="90.0" prefWidth="90.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Amount" />
+                                          <Label alignment="CENTER_RIGHT" minWidth="90.0" prefWidth="90.0" styleClass="gm-text-xs, gm-font-semibold, gm-text-ink2, gm-font-mono" text="Balance" />
+                                       </children>
+                                    </HBox>
+                                    <VBox fx:id="ledgerRowsContainer" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
                      </children>
                   </VBox>
                </content>
