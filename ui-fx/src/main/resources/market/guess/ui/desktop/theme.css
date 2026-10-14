@@ -42,6 +42,10 @@
   src: url('fonts/FiraCodeNerdFont-Bold.ttf');
 }
 
+.label {
+  -fx-text-fill: -gm-ink;
+}
+
 /* rose-pine.dev/palette/#dawn — base/surface/overlay/highlight, iris accent, pine/love for yes/no */
 .gm-root,
 .gm-root:skin-rose-pine-dawn,
