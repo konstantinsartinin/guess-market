@@ -1,4 +1,8 @@
+
 .*/
 
 bin/
 build/
+node_modules/
+ui-web/dist/
+ui-web/public/fonts/

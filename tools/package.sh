@@ -105,6 +105,13 @@ done
 cp "$DIST/run-${CLIENT#ui-}.bat" "$CDIR/"
 ls "$CDIR" | sed 's/^/    /'
 
+echo "=== Exercise 4: web client ==="
+EX4="$DIST/ex4/ui-web"
+mkdir -p "$EX4"
+(cd ui-web && tar cf - --exclude=node_modules --exclude=dist .) | (cd "$EX4" && tar xf -)
+cp "$EX3/$WAR_NAME.war" "$DIST/ex4/"
+ls -A "$DIST/ex4" "$EX4" | sed 's/^/    /'
+
 echo "=== Manifest as it actually landed in the jar ==="
 # Cheapest check that prevents a Level-0: if Main-Class or Class-Path didn't
 # survive, it surfaces here instead of on the grader's machine.
