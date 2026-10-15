@@ -2,11 +2,13 @@ package market.guess.ui.client;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.concurrent.CompletableFuture;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import market.guess.model.chat.ChatMessageDTO;
 import market.guess.ui.desktop.AppView;
 
 public final class App extends Application {
@@ -47,7 +49,20 @@ public final class App extends Application {
             new RemoteGuessMarketContext(client),
             new RemoteAccountContext(client),
             user);
-    client.startPolling(() -> Platform.runLater(view.getState()::refreshData));
+    var state = view.getState();
+    state.setChatSender(
+        text ->
+            CompletableFuture.runAsync(
+                () -> {
+                  var sent = client.say(text);
+                  if (!sent.isSuccess()) {
+                    var note = new ChatMessageDTO(0, "", "Not sent", sent.getMessage());
+                    Platform.runLater(() -> state.getChat().add(note));
+                  }
+                }));
+    client.startPolling(
+        () -> Platform.runLater(state::refreshData),
+        said -> Platform.runLater(() -> state.getChat().addAll(said)));
     stage.show();
   }
 

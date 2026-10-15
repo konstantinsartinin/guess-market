@@ -523,6 +523,14 @@
   -fx-border-width: 0;
 }
 
+.gm-link-button:selected {
+  -fx-text-fill: -gm-accent;
+}
+
+.gm-chat-drawer {
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 18, 0, 0, 4);
+}
+
 .gm-toast {
   -fx-background-color: -gm-ink;
   -fx-text-fill: -gm-bg;

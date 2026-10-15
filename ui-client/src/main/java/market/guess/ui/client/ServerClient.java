@@ -2,6 +2,7 @@ package market.guess.ui.client;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.HashMap;
@@ -11,7 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import market.guess.api.Result;
+import market.guess.model.chat.ChatMessageDTO;
 import market.guess.model.event.EventDetailDTO;
 import market.guess.model.event.EventSummaryDTO;
 import market.guess.model.ledger.LedgerDTO;
@@ -51,6 +54,7 @@ public final class ServerClient implements AutoCloseable {
             return t;
           });
   private volatile Snapshot snapshot = new Snapshot(-1, List.of(), Map.of(), List.of(), null);
+  private long lastChatId; // touched only under the pullChat lock
 
   public ServerClient(String apiUrl) {
     this.api = HttpUrl.get(apiUrl);
@@ -115,12 +119,33 @@ public final class ServerClient implements AutoCloseable {
     return true;
   }
 
-  public void startPolling(Runnable onChange) {
+  public synchronized List<ChatMessageDTO> pullChat() {
+    var url = url("chat").newBuilder().addQueryParameter("since", "" + lastChatId).build();
+    Result<List<ChatMessageDTO>> res =
+        call(
+            new Request.Builder().url(url).build(),
+            new TypeToken<List<ChatMessageDTO>>() {}.getType());
+    if (!res.isSuccess() || res.getData().isEmpty()) {
+      return List.of();
+    }
+    lastChatId = res.getData().getLast().id();
+    return res.getData();
+  }
+
+  public Result<ChatMessageDTO> say(String text) {
+    return post(ChatMessageDTO.class, new FormBody.Builder().add("text", text).build(), "chat");
+  }
+
+  public void startPolling(Runnable onChange, Consumer<List<ChatMessageDTO>> onChat) {
     poller.scheduleWithFixedDelay(
         () -> {
           try {
             if (pull()) {
               onChange.run();
+            }
+            var said = pullChat();
+            if (!said.isEmpty()) {
+              onChat.accept(said);
             }
           } catch (RuntimeException e) {
           }

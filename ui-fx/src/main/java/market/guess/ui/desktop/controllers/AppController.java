@@ -25,6 +25,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.util.Duration;
 import market.guess.api.Result;
+import market.guess.model.chat.ChatMessageDTO;
 import market.guess.model.event.CreateEventRequest;
 import market.guess.model.event.EventStatus;
 import market.guess.model.event.MechanismType;
@@ -47,6 +48,7 @@ public class AppController {
   private static final PseudoClass SKIN_CATPPUCCIN = PseudoClass.getPseudoClass("skin-catppuccin");
   private static final PseudoClass SKIN_GRUVBOX = PseudoClass.getPseudoClass("skin-gruvbox");
 
+  private static final String CHAT_GLYPH = "󰭹"; // nf-md-chat
   private static final Duration TOAST_DURATION = Duration.millis(2500);
   private static final Duration FADE_AWAY_DURATION = Duration.millis(500);
   private AppView appView;
@@ -63,6 +65,10 @@ public class AppController {
   @FXML private Label loadedFilePathLabel;
   @FXML private ComboBox<String> skinComboBox;
   @FXML private Button animationsButton;
+  @FXML private Button chatButton;
+  @FXML private Node chatPanel;
+  @FXML private ChatPanelController chatPanelController;
+  private int unreadChat;
   @FXML private Label balanceValueLabel;
   @FXML private Label actingAsLabel;
   @FXML private StackPane centerContainer;
@@ -155,6 +161,32 @@ public class AppController {
     usersTabController.setOnToast(this::toast);
     usersTabController.setOnPlaceOrder(this::placeOrder);
     usersTabController.setOnDeposit(this::openDepositDialog);
+
+    chatPanelController.init(state);
+    chatButton.setVisible(state.isRemote());
+    chatButton.setManaged(state.isRemote());
+    chatPanel.visibleProperty().bind(state.chatOpenProperty());
+    chatPanel.managedProperty().bind(state.chatOpenProperty());
+    state
+        .getChat()
+        .addListener(
+            (ListChangeListener<ChatMessageDTO>)
+                c -> {
+                  while (c.next()) {
+                    if (!state.chatOpenProperty().get()) {
+                      unreadChat += c.getAddedSize();
+                    }
+                  }
+                  updateChatButton();
+                });
+    state
+        .chatOpenProperty()
+        .addListener(
+            (obs, was, open) -> {
+              unreadChat = 0;
+              updateChatButton();
+            });
+    updateChatButton();
   }
 
   private void setupStateBindings() {
@@ -405,6 +437,17 @@ public class AppController {
   @FXML
   private void handleAnimationsToggled() {
     appView.getState().setAnimationsOn(!appView.getState().isAnimationsOn());
+  }
+
+  @FXML
+  private void handleChatToggled() {
+    var open = appView.getState().chatOpenProperty();
+    open.set(!open.get());
+  }
+
+  private void updateChatButton() {
+    chatButton.setText(CHAT_GLYPH + " " + (unreadChat == 0 ? "" : unreadChat));
+    Views.setSelected(chatButton, appView.getState().chatOpenProperty().get());
   }
 
   @FXML

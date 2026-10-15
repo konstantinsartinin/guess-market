@@ -72,7 +72,7 @@ class RemoteContextsTest {
 
       maya.pull();
       var heard = new CountDownLatch(1);
-      maya.startPolling(heard::countDown);
+      maya.startPolling(heard::countDown, said -> {});
       var bought =
           tomMarket.placeOrder("Tom", event.key(), event.key() + ":0", "BUY", BigDecimal.ONE, 10);
       assertTrue(bought.isSuccess(), bought.getMessage());
@@ -147,6 +147,28 @@ class RemoteContextsTest {
   private static BigDecimal balance(ServerClient client, String name) {
     client.pull();
     return new BigDecimal(new RemoteAccountContext(client).getAccount(name).getData().balance());
+  }
+
+  @Test
+  void chatReachesEveryoneOnceAndLeavesTheMarketAlone() {
+    try (var yael = new ServerClient(server.api);
+        var zohar = new ServerClient(server.api)) {
+      yael.login("Yael");
+      zohar.login("Zohar");
+      zohar.pullChat(); // whatever other tests said
+      zohar.pull();
+
+      var hello = "שלום, anyone trading?";
+      assertTrue(yael.say(hello).isSuccess());
+      assertFalse(yael.say("   ").isSuccess());
+
+      var heard = zohar.pullChat();
+      assertEquals(1, heard.size());
+      assertEquals("Yael", heard.get(0).sender());
+      assertEquals(hello, heard.get(0).text());
+      assertTrue(zohar.pullChat().isEmpty(), "a message is delivered once");
+      assertFalse(zohar.pull(), "chat must not look like a market change");
+    }
   }
 
   @Test

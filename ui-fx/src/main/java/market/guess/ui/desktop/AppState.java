@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -20,6 +21,7 @@ import javafx.collections.ObservableList;
 import market.guess.api.AccountContext;
 import market.guess.api.CatalogContext;
 import market.guess.api.GuessMarketContext;
+import market.guess.model.chat.ChatMessageDTO;
 import market.guess.model.event.EventDetailDTO;
 import market.guess.model.event.EventStatus;
 import market.guess.model.event.EventSummaryDTO;
@@ -51,6 +53,10 @@ public final class AppState {
 
   public final ObservableList<EventData> events = FXCollections.observableArrayList();
   public final ObservableList<UserData> users = FXCollections.observableArrayList();
+
+  private final ObservableList<ChatMessageDTO> chat = FXCollections.observableArrayList();
+  private final BooleanProperty chatOpen = new SimpleBooleanProperty(false);
+  private Consumer<String> chatSender = text -> {};
 
   private final StringProperty selectedEventId = new SimpleStringProperty(null);
   private final ObjectProperty<EventData> selectedEvent = new SimpleObjectProperty<>();
@@ -457,6 +463,26 @@ public final class AppState {
     }
     actingUser.set(null);
     actingUser.set(u);
+  }
+
+  public ObservableList<ChatMessageDTO> getChat() {
+    return chat;
+  }
+
+  public BooleanProperty chatOpenProperty() {
+    return chatOpen;
+  }
+
+  public void setChatSender(Consumer<String> chatSender) {
+    this.chatSender = chatSender;
+  }
+
+  public void sendChat(String text) {
+    chatSender.accept(text);
+  }
+
+  public String getSessionUser() {
+    return sessionUser;
   }
 
   public boolean isRemote() {

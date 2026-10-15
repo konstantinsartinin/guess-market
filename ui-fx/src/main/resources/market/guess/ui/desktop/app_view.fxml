@@ -131,6 +131,11 @@
                      <children>
                         <Label fx:id="statusBarLabel" styleClass="gm-text-sm, gm-font-mono, gm-text-ink2" />
                         <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="chatButton" onAction="#handleChatToggled" styleClass="gm-link-button">
+                           <tooltip>
+                              <Tooltip text="Chat" />
+                           </tooltip>
+                        </Button>
                         <Button fx:id="ejectButton" onAction="#handleEjectFile" styleClass="gm-link-button" text="󰮑" visible="false" />
                      </children>
                   </HBox>
@@ -138,6 +143,14 @@
             </BorderPane>
          </content>
       </ScrollPane>
+      <StackPane alignment="BOTTOM_RIGHT" pickOnBounds="false">
+         <padding>
+            <Insets bottom="30.0" right="14.0" />
+         </padding>
+         <children>
+            <fx:include fx:id="chatPanel" managed="false" source="controllers/chat_panel.fxml" visible="false" />
+         </children>
+      </StackPane>
       <StackPane fx:id="dialogContainer" mouseTransparent="true" visible="false">
          <children>
             <fx:include fx:id="loadDialog" managed="false" source="controllers/dialog_load.fxml" visible="false" />
