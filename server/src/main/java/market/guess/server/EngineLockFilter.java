@@ -16,13 +16,16 @@ public final class EngineLockFilter extends HttpFilter {
   @Override
   protected void doFilter(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
       throws IOException, ServletException {
+    if (req.getCharacterEncoding() == null) {
+      req.setCharacterEncoding("UTF-8");
+    }
     var method = req.getMethod();
     var write = !"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method);
     var held = write ? lock.writeLock() : lock.readLock();
     held.lock();
     try {
       chain.doFilter(req, res);
-      if (write) {
+      if (write && !"/api/chat".equals(req.getServletPath())) {
         ServerEngine.from(getServletContext()).changed();
       }
     } finally {

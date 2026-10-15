@@ -34,6 +34,7 @@ public final class ServerEngine {
   private final AccountContext accounts;
   private final GuessMarketContext market;
   private final Sessions sessions;
+  private final ChatRoom chat;
   private final AtomicLong version = new AtomicLong();
 
   public ServerEngine(Clock clock) {
@@ -44,6 +45,7 @@ public final class ServerEngine {
     this.catalog = new LocalCatalogContext(uploads, marketInfra, events);
     this.accounts = new LocalAccountContext(users, ledger);
     this.sessions = new Sessions(users);
+    this.chat = new ChatRoom(clock);
     this.market =
         new LocalGuessMarketContext(
             marketInfra,
@@ -87,6 +89,10 @@ public final class ServerEngine {
 
   public Sessions sessions() {
     return sessions;
+  }
+
+  public ChatRoom chat() {
+    return chat;
   }
 
   public long version() {
