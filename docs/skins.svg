@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 110" width="672" height="110" role="img" aria-labelledby="t">
+  <title id="t">Three built-in UI skins: Rose Pine Dawn, Catppuccin Mocha, Gruvbox Dark</title>
+  <g font-family='"JetBrains Mono","SF Mono","Cascadia Mono","DejaVu Sans Mono",ui-monospace,monospace'>
+    <rect x="0.5" y="0.5" width="214" height="109" rx="4" fill="#faf4ed" stroke="#cecacd"/>
+    <rect x="0.5" y="0.5" width="214" height="26" rx="4" fill="#f2e9e1"/>
+    <text x="14" y="18" font-size="10.5" font-weight="600" fill="#575279">Rosé Pine Dawn</text>
+    <circle cx="196" cy="13.5" r="5" fill="#907aa9"/>
+    <text x="14" y="45" font-size="8.8" fill="#797593">CaskaydiaCove NF</text>
+    <rect x="14" y="56" width="44" height="18" rx="3" fill="#e3edf0"/>
+    <text x="36" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#286983">YES</text>
+    <rect x="64" y="56" width="44" height="18" rx="3" fill="#f5e6ea"/>
+    <text x="86" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#b4637a">NO</text>
+    <polyline points="122,72 138,65 154,68 170,58 186,60 200,52" fill="none" stroke="#286983" stroke-width="2" stroke-linecap="round"/>
+    <rect x="14" y="84" width="32" height="12" rx="2" fill="#faf4ed" stroke="#cecacd"/>
+    <rect x="50" y="84" width="32" height="12" rx="2" fill="#f2e9e1"/>
+    <rect x="86" y="84" width="32" height="12" rx="2" fill="#907aa9"/>
+    <rect x="122" y="84" width="32" height="12" rx="2" fill="#286983"/>
+    <rect x="158" y="84" width="32" height="12" rx="2" fill="#b4637a"/>
+    <rect x="229" y="0.5" width="214" height="109" rx="4" fill="#181825" stroke="#585b70"/>
+    <rect x="229" y="0.5" width="214" height="26" rx="4" fill="#313244"/>
+    <text x="242" y="18" font-size="10.5" font-weight="600" fill="#cdd6f4">Catppuccin Mocha</text>
+    <circle cx="425" cy="13.5" r="5" fill="#cba6f7"/>
+    <text x="242" y="45" font-size="8.8" fill="#a6adc8">JetBrainsMono NF</text>
+    <rect x="242" y="56" width="44" height="18" rx="3" fill="#23312a"/>
+    <text x="264" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#a6e3a1">YES</text>
+    <rect x="292" y="56" width="44" height="18" rx="3" fill="#34232c"/>
+    <text x="314" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#f38ba8">NO</text>
+    <polyline points="350,72 366,65 382,68 398,58 414,60 428,52" fill="none" stroke="#a6e3a1" stroke-width="2" stroke-linecap="round"/>
+    <rect x="242" y="84" width="32" height="12" rx="2" fill="#1e1e2e" stroke="#585b70"/>
+    <rect x="278" y="84" width="32" height="12" rx="2" fill="#313244"/>
+    <rect x="314" y="84" width="32" height="12" rx="2" fill="#cba6f7"/>
+    <rect x="350" y="84" width="32" height="12" rx="2" fill="#a6e3a1"/>
+    <rect x="386" y="84" width="32" height="12" rx="2" fill="#f38ba8"/>
+    <rect x="457.5" y="0.5" width="214" height="109" rx="4" fill="#1d2021" stroke="#665c54"/>
+    <rect x="457.5" y="0.5" width="214" height="26" rx="4" fill="#3c3836"/>
+    <text x="471" y="18" font-size="10.5" font-weight="600" fill="#ebdbb2">Gruvbox Dark</text>
+    <circle cx="653" cy="13.5" r="5" fill="#fe8019"/>
+    <text x="471" y="45" font-size="8.8" fill="#a89984">FiraCode NF</text>
+    <rect x="471" y="56" width="44" height="18" rx="3" fill="#2b3021"/>
+    <text x="493" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#b8bb26">YES</text>
+    <rect x="521" y="56" width="44" height="18" rx="3" fill="#3b2320"/>
+    <text x="543" y="68" text-anchor="middle" font-size="8.8" font-weight="600" fill="#fb4934">NO</text>
+    <polyline points="579,72 595,65 611,68 627,58 643,60 657,52" fill="none" stroke="#b8bb26" stroke-width="2" stroke-linecap="round"/>
+    <rect x="471" y="84" width="32" height="12" rx="2" fill="#282828" stroke="#665c54"/>
+    <rect x="507" y="84" width="32" height="12" rx="2" fill="#3c3836"/>
+    <rect x="543" y="84" width="32" height="12" rx="2" fill="#fe8019"/>
+    <rect x="579" y="84" width="32" height="12" rx="2" fill="#b8bb26"/>
+    <rect x="615" y="84" width="32" height="12" rx="2" fill="#fb4934"/>
+  </g>
+</svg>
