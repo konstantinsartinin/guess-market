@@ -95,4 +95,4 @@ npm run dev
 
 *Built as CS coursework (ex-1 → ex-4), evolving from an XML-loaded console engine into a multi-client prediction market with a servlet backend and browser UI.*
 
-*By [Kostya Sartinin](https://sartin.in) · [All projects](https://sartin.in/projects/) · Canonical mirror on [git.sartin.in](https://git.sartin.in/guess-market/about/)*
+*By [Kostya Sartinin](https://sartin.in) · [All projects](https://sartin.in/projects/)*
